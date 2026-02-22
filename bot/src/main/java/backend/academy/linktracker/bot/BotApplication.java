@@ -10,5 +10,6 @@ public class BotApplication {
 
     static void main(String[] args) {
         SpringApplication.run(BotApplication.class, args);
+        //TODO
     }
 }
