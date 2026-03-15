@@ -31,4 +31,39 @@ public class TelegramProperties {
     private Duration updateListenerSleep = Duration.ofSeconds(1);
 
     private boolean debug;
+
+    public TelegramProperties() {
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public Duration getUpdateListenerSleep() {
+        return updateListenerSleep;
+    }
+
+    public void setUpdateListenerSleep(Duration updateListenerSleep) {
+        this.updateListenerSleep = updateListenerSleep;
+    }
+
+    public boolean isDebug() {
+        return debug;
+    }
+
+    public void setDebug(boolean debug) {
+        this.debug = debug;
+    }
 }
