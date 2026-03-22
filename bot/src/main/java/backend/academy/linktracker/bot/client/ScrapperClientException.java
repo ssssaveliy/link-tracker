@@ -1,7 +1,9 @@
 package backend.academy.linktracker.bot.client;
 
 import backend.academy.linktracker.bot.dto.ApiErrorResponse;
+import lombok.Getter;
 
+@Getter
 public class ScrapperClientException extends RuntimeException {
 
     private final int statusCode;
@@ -21,15 +23,4 @@ public class ScrapperClientException extends RuntimeException {
         this.responseBody = responseBody;
     }
 
-    public int getStatusCode() {
-        return statusCode;
-    }
-
-    public ApiErrorResponse getApiErrorResponse() {
-        return apiErrorResponse;
-    }
-
-    public String getResponseBody() {
-        return responseBody;
-    }
 }

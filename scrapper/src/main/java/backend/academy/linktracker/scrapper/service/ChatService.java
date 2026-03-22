@@ -7,6 +7,7 @@ import backend.academy.linktracker.scrapper.repository.ScrapperLinkRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ChatService {
@@ -21,6 +22,7 @@ public class ChatService {
         this.linkRepository = linkRepository;
     }
 
+    @Transactional
     public void registerChat(long chatId) {
         if (chatRepository.exists(chatId)) {
             throw new ConflictException("Чат уже зарегистрирован");
@@ -30,13 +32,14 @@ public class ChatService {
         log.info("event=chat_registered chatId={}", chatId);
     }
 
+    @Transactional
     public void deleteChat(long chatId) {
         if (!chatRepository.exists(chatId)) {
             throw new NotFoundException("Чат не найден");
         }
 
-        chatRepository.delete(chatId);
         linkRepository.deleteAllForChat(chatId);
+        chatRepository.delete(chatId);
 
         log.info("event=chat_deleted chatId={}", chatId);
     }

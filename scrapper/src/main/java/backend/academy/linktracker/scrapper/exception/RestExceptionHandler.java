@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +22,7 @@ public class RestExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);
 
     private static final String DESCRIPTION_BAD_REQUEST = "Некорректные параметры запроса";
+    private static final String DESCRIPTION_CONFLICT = "Конфликт состояния";
     private static final String DESCRIPTION_INTERNAL_ERROR = "Внутренняя ошибка сервиса";
 
     private static final int MAX_STACKTRACE_LINES = 20;
@@ -85,6 +87,20 @@ public class RestExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        ApiErrorResponse body = new ApiErrorResponse(
+            DESCRIPTION_CONFLICT,
+            String.valueOf(HttpStatus.CONFLICT.value()),
+            exception.getClass().getSimpleName(),
+            exception.getMostSpecificCause() == null ? exception.getMessage() : exception.getMostSpecificCause().getMessage(),
+            toStacktrace(exception)
+        );
+
+        log.info("event=rest_conflict exception={} message={}", exception.getClass().getSimpleName(), exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     @ExceptionHandler(Exception.class)

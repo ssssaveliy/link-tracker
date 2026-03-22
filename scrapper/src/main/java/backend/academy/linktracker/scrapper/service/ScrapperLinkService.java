@@ -15,6 +15,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ScrapperLinkService {
@@ -43,6 +44,7 @@ public class ScrapperLinkService {
         this.linkUpdateChecker = linkUpdateChecker;
     }
 
+    @Transactional(readOnly = true)
     public ListLinksResponse getLinks(long chatId) {
         requireChatExists(chatId);
 
@@ -57,6 +59,7 @@ public class ScrapperLinkService {
         return new ListLinksResponse(responses, responses.size());
     }
 
+    @Transactional
     public LinkResponse addLink(long chatId, AddLinkRequest request) {
         requireChatExists(chatId);
 
@@ -99,6 +102,7 @@ public class ScrapperLinkService {
         return mapToLinkResponse(stored);
     }
 
+    @Transactional
     public LinkResponse removeLink(long chatId, String url) {
         requireChatExists(chatId);
 

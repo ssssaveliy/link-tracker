@@ -1,14 +1,21 @@
 package backend.academy.linktracker.scrapper.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class ApiErrorResponse {
 
+    @Setter
     private String description;
+    @Setter
     private String code;
+    @Setter
     private String exceptionName;
+    @Setter
     private String exceptionMessage;
 
     @JsonProperty("stacktrace")
@@ -30,42 +37,6 @@ public class ApiErrorResponse {
         this.exceptionName = exceptionName;
         this.exceptionMessage = exceptionMessage;
         this.stacktrace = stacktrace == null ? new ArrayList<>() : new ArrayList<>(stacktrace);
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public String getExceptionName() {
-        return exceptionName;
-    }
-
-    public String getExceptionMessage() {
-        return exceptionMessage;
-    }
-
-    public List<String> getStacktrace() {
-        return stacktrace;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public void setExceptionName(String exceptionName) {
-        this.exceptionName = exceptionName;
-    }
-
-    public void setExceptionMessage(String exceptionMessage) {
-        this.exceptionMessage = exceptionMessage;
     }
 
     @JsonProperty("stacktrace")

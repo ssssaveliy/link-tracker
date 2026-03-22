@@ -2,11 +2,15 @@ package backend.academy.linktracker.scrapper.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.Getter;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class AddLinkRequest {
 
+    @Setter
     @NotBlank(message = "link must not be blank")
     @Pattern(regexp = "^https?://.+", message = "link must start with http:// or https://")
     private String link;
@@ -23,22 +27,6 @@ public class AddLinkRequest {
         this.link = link;
         this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
         this.filters = filters == null ? new ArrayList<>() : new ArrayList<>(filters);
-    }
-
-    public String getLink() {
-        return link;
-    }
-
-    public List<String> getTags() {
-        return tags;
-    }
-
-    public List<String> getFilters() {
-        return filters;
-    }
-
-    public void setLink(String link) {
-        this.link = link;
     }
 
     public void setTags(List<String> tags) {

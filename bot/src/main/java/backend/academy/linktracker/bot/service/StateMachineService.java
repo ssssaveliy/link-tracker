@@ -27,7 +27,7 @@ public class StateMachineService {
     }
 
     public void setPendingUrl(long chatId, String url) {
-        UserTrackSession session = sessions.computeIfAbsent(chatId, key -> new UserTrackSession());
+        UserTrackSession session = sessions.computeIfAbsent(chatId, _ -> new UserTrackSession());
         session.setPendingUrl(url);
         session.setState(BotState.TRACK_WAIT_TAGS);
     }

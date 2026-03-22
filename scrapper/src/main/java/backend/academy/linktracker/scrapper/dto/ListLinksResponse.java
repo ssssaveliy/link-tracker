@@ -1,11 +1,15 @@
 package backend.academy.linktracker.scrapper.dto;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class ListLinksResponse {
 
     private List<LinkResponse> links;
+    @Setter
     private int size;
 
     public ListLinksResponse() {
@@ -18,19 +22,8 @@ public class ListLinksResponse {
         this.size = size;
     }
 
-    public List<LinkResponse> getLinks() {
-        return links;
-    }
-
-    public int getSize() {
-        return size;
-    }
-
     public void setLinks(List<LinkResponse> links) {
         this.links = links == null ? new ArrayList<>() : new ArrayList<>(links);
     }
 
-    public void setSize(int size) {
-        this.size = size;
-    }
 }

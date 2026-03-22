@@ -2,7 +2,11 @@ package backend.academy.linktracker.scrapper.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 public class RemoveLinkRequest {
 
     @NotBlank(message = "link must not be blank")
@@ -16,11 +20,4 @@ public class RemoveLinkRequest {
         this.link = link;
     }
 
-    public String getLink() {
-        return link;
-    }
-
-    public void setLink(String link) {
-        this.link = link;
-    }
 }

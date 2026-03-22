@@ -1,12 +1,18 @@
 package backend.academy.linktracker.scrapper.dto;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class LinkUpdateRequest {
 
+    @Setter
     private long id;
+    @Setter
     private String url;
+    @Setter
     private String description;
     private List<Long> tgChatIds;
 
@@ -19,34 +25,6 @@ public class LinkUpdateRequest {
         this.url = url;
         this.description = description;
         this.tgChatIds = tgChatIds == null ? new ArrayList<>() : new ArrayList<>(tgChatIds);
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public List<Long> getTgChatIds() {
-        return tgChatIds;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public void setTgChatIds(List<Long> tgChatIds) {

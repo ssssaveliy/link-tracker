@@ -11,9 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Repository;
 
-@Repository
 public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
 
     private static final Logger log = LoggerFactory.getLogger(InMemoryScrapperLinkRepository.class);
@@ -116,7 +114,7 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
     }
 
     @Override
-    public List<ScrapperLink> findAll(long chatId) {
+    public List<ScrapperLink> findAll(long chatId, int limit, int offset) {
         Map<String, Subscription> subs = subscriptionsByChat.get(chatId);
         if (subs == null || subs.isEmpty()) {
             return List.of();
@@ -140,7 +138,7 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
     }
 
     @Override
-    public List<ScrapperLink> findAllGlobal() {
+    public List<ScrapperLink> findAllGlobal(int limit, int offset) {
         refreshAllGlobalChatIds();
 
         List<ScrapperLink> result = new ArrayList<>(globalLinksByUrl.size());

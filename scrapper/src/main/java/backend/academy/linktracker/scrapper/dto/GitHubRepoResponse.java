@@ -1,8 +1,12 @@
 package backend.academy.linktracker.scrapper.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 import java.time.Instant;
 
+@Setter
+@Getter
 public class GitHubRepoResponse {
 
     @JsonProperty("updated_at")
@@ -14,19 +18,4 @@ public class GitHubRepoResponse {
     public GitHubRepoResponse() {
     }
 
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public Instant getPushedAt() {
-        return pushedAt;
-    }
-
-    public void setPushedAt(Instant pushedAt) {
-        this.pushedAt = pushedAt;
-    }
 }

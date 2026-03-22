@@ -2,6 +2,20 @@ server:
   port: 8081
 
 spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/linktracker
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    enabled: true
+    change-log: classpath:migrations/db.changelog-master.xml
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   application:
     name: scrapper
 

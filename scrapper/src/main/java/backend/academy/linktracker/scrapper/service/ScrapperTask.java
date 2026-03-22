@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.service;
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.ScrapperLink;
+import backend.academy.linktracker.scrapper.properties.StorageProperties;
 import backend.academy.linktracker.scrapper.repository.ScrapperLinkRepository;
 import java.time.Instant;
 import java.util.HashSet;
@@ -24,48 +25,61 @@ public class ScrapperTask {
     private final ScrapperLinkRepository scrapperLinkRepository;
     private final LinkUpdateChecker linkUpdateChecker;
     private final BotClient botClient;
+    private final StorageProperties storageProperties;
 
     public ScrapperTask(
         ScrapperLinkRepository scrapperLinkRepository,
         LinkUpdateChecker linkUpdateChecker,
-        BotClient botClient
+        BotClient botClient,
+        StorageProperties storageProperties
     ) {
         this.scrapperLinkRepository = scrapperLinkRepository;
         this.linkUpdateChecker = linkUpdateChecker;
         this.botClient = botClient;
+        this.storageProperties = storageProperties;
     }
 
     @Scheduled(fixedRateString = "${scrapper.interval-ms}")
     public void checkLinks() {
-        List<ScrapperLink> links = scrapperLinkRepository.findAllGlobal();
-        if (links.isEmpty()) {
-            return;
-        }
+        int pageSize = storageProperties.getPageSize();
+        int offset = 0;
+        Set<Long> processedLinkIds = new HashSet<>();
 
-        Set<Long> processedLinkIds = new HashSet<>(links.size());
-
-        log.info("event=scheduler_tick totalLinks={}", links.size());
-
-        for (ScrapperLink link : links) {
-            if (link == null || link.getId() <= 0 || link.getUrl() == null || link.getUrl().isBlank()) {
-                continue;
+        while (true) {
+            List<ScrapperLink> links = scrapperLinkRepository.findAllGlobal(pageSize, offset);
+            if (links.isEmpty()) {
+                return;
             }
 
-            if (!processedLinkIds.add(link.getId())) {
-                continue;
+            log.info("event=scheduler_tick pageSize={} offset={} totalLinksOnPage={}", pageSize, offset, links.size());
+
+            for (ScrapperLink link : links) {
+                if (link == null || link.getId() <= 0 || link.getUrl() == null || link.getUrl().isBlank()) {
+                    continue;
+                }
+
+                if (!processedLinkIds.add(link.getId())) {
+                    continue;
+                }
+
+                try {
+                    checkSingleLink(link);
+                } catch (Exception exception) {
+                    log.warn(
+                        "event=scheduler_link_check_failed linkId={} url={} message={}",
+                        link.getId(),
+                        link.getUrl(),
+                        exception.getMessage(),
+                        exception
+                    );
+                }
             }
 
-            try {
-                checkSingleLink(link);
-            } catch (Exception exception) {
-                log.warn(
-                    "event=scheduler_link_check_failed linkId={} url={} message={}",
-                    link.getId(),
-                    link.getUrl(),
-                    exception.getMessage(),
-                    exception
-                );
+            if (links.size() < pageSize) {
+                return;
             }
+
+            offset += pageSize;
         }
     }
 

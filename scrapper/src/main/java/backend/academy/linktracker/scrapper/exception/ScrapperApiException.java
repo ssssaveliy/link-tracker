@@ -1,7 +1,9 @@
 package backend.academy.linktracker.scrapper.exception;
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
+@Getter
 public class ScrapperApiException extends RuntimeException {
 
     private final HttpStatus status;
@@ -13,11 +15,4 @@ public class ScrapperApiException extends RuntimeException {
         this.description = description;
     }
 
-    public HttpStatus getStatus() {
-        return status;
-    }
-
-    public String getDescription() {
-        return description;
-    }
 }

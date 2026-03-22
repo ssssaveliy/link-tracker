@@ -51,3 +51,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local environment ###
+.env
+.env.*
+!.env.example

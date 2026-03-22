@@ -1,11 +1,16 @@
 package backend.academy.linktracker.scrapper.dto;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class LinkResponse {
 
+    @Setter
     private long id;
+    @Setter
     private String url;
     private List<String> tags;
     private List<String> filters;
@@ -20,30 +25,6 @@ public class LinkResponse {
         this.url = url;
         this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
         this.filters = filters == null ? new ArrayList<>() : new ArrayList<>(filters);
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public List<String> getTags() {
-        return tags;
-    }
-
-    public List<String> getFilters() {
-        return filters;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
     }
 
     public void setTags(List<String> tags) {

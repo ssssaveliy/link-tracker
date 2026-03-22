@@ -1,7 +1,11 @@
 package backend.academy.linktracker.scrapper.properties;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Setter
+@Getter
 @ConfigurationProperties(prefix = "app.stackoverflow")
 public class StackoverflowProperties {
 
@@ -11,19 +15,4 @@ public class StackoverflowProperties {
     public StackoverflowProperties() {
     }
 
-    public String getKey() {
-        return key;
-    }
-
-    public void setKey(String key) {
-        this.key = key;
-    }
-
-    public String getAccessToken() {
-        return accessToken;
-    }
-
-    public void setAccessToken(String accessToken) {
-        this.accessToken = accessToken;
-    }
 }
