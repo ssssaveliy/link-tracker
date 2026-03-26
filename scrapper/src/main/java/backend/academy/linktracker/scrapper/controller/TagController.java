@@ -32,9 +32,8 @@ public class TagController {
 
     @GetMapping
     public ResponseEntity<TagListResponse> getTags(
-        @RequestParam(defaultValue = "100") @Positive int limit,
-        @RequestParam(defaultValue = "0") @PositiveOrZero int offset
-    ) {
+            @RequestParam(defaultValue = "100") @Positive int limit,
+            @RequestParam(defaultValue = "0") @PositiveOrZero int offset) {
         return ResponseEntity.ok(tagService.getTagsResponse(limit, offset));
     }
 
@@ -45,10 +44,7 @@ public class TagController {
     }
 
     @PutMapping("/{tagName}")
-    public ResponseEntity<Void> renameTag(
-        @PathVariable String tagName,
-        @Valid @RequestBody TagRenameRequest request
-    ) {
+    public ResponseEntity<Void> renameTag(@PathVariable String tagName, @Valid @RequestBody TagRenameRequest request) {
         tagService.renameTag(tagName, request.getNewName());
         return ResponseEntity.ok().build();
     }

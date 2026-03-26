@@ -20,8 +20,7 @@ public class LinkParser {
 
     private static final String GIT_SUFFIX = ".git";
 
-    public LinkParser() {
-    }
+    public LinkParser() {}
 
     public ParsedLink parseSupported(String url) {
         URI uri = parseUri(url);

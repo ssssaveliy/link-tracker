@@ -38,9 +38,8 @@ class GitHubClientTest {
     void setUp() {
         wireMockServer.resetAll();
 
-        RestClient restClient = RestClient.builder()
-            .baseUrl(wireMockServer.baseUrl())
-            .build();
+        RestClient restClient =
+                RestClient.builder().baseUrl(wireMockServer.baseUrl()).build();
 
         GithubProperties properties = new GithubProperties();
         properties.setToken("");
@@ -50,10 +49,8 @@ class GitHubClientTest {
 
     @Test
     void fetchRepositoryLastUpdated_http500_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/repos/user/repo"))
-                .willReturn(aResponse().withStatus(500).withBody("server error"))
-        );
+        wireMockServer.stubFor(get(urlEqualTo("/repos/user/repo"))
+                .willReturn(aResponse().withStatus(500).withBody("server error")));
 
         var result = gitHubClient.fetchRepositoryLastUpdated("user", "repo");
 
@@ -62,10 +59,11 @@ class GitHubClientTest {
 
     @Test
     void fetchRepositoryLastUpdated_invalidJson_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/repos/user/repo"))
-                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("not-json"))
-        );
+        wireMockServer.stubFor(get(urlEqualTo("/repos/user/repo"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("not-json")));
 
         var result = gitHubClient.fetchRepositoryLastUpdated("user", "repo");
 
@@ -74,15 +72,11 @@ class GitHubClientTest {
 
     @Test
     void fetchRepositoryLastUpdated_updatedAtPresent_returnsUpdatedAt() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/repos/user/repo"))
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(get(urlEqualTo("/repos/user/repo"))
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{\"updated_at\":\"2020-01-02T00:00:00Z\",\"pushed_at\":\"2020-01-01T00:00:00Z\"}")
-                )
-        );
+                        .withBody("{\"updated_at\":\"2020-01-02T00:00:00Z\",\"pushed_at\":\"2020-01-01T00:00:00Z\"}")));
 
         var result = gitHubClient.fetchRepositoryLastUpdated("user", "repo");
 
@@ -91,15 +85,11 @@ class GitHubClientTest {
 
     @Test
     void fetchRepositoryLastUpdated_updatedAtMissing_usesPushedAt() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/repos/user/repo"))
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(get(urlEqualTo("/repos/user/repo"))
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{\"pushed_at\":\"2020-01-03T00:00:00Z\"}")
-                )
-        );
+                        .withBody("{\"pushed_at\":\"2020-01-03T00:00:00Z\"}")));
 
         var result = gitHubClient.fetchRepositoryLastUpdated("user", "repo");
 
@@ -108,15 +98,11 @@ class GitHubClientTest {
 
     @Test
     void fetchRepositoryLastUpdated_emptyBody_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/repos/user/repo"))
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(get(urlEqualTo("/repos/user/repo"))
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{}")
-                )
-        );
+                        .withBody("{}")));
 
         var result = gitHubClient.fetchRepositoryLastUpdated("user", "repo");
 

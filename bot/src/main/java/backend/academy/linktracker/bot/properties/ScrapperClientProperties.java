@@ -20,5 +20,4 @@ public class ScrapperClientProperties {
     @NotEmpty
     @URL
     private String baseUrl;
-
 }

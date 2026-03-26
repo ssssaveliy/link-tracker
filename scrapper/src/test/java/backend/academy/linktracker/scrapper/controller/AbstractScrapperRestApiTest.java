@@ -21,8 +21,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -48,7 +48,8 @@ abstract class AbstractScrapperRestApiTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbcTemplate.execute("TRUNCATE TABLE subscription_filters, subscription_tags, subscriptions, tags, links, chats RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute(
+                "TRUNCATE TABLE subscription_filters, subscription_tags, subscriptions, tags, links, chats RESTART IDENTITY CASCADE");
     }
 
     @Test
@@ -58,24 +59,23 @@ abstract class AbstractScrapperRestApiTest {
 
         AddLinkRequest addRequest = new AddLinkRequest("https://github.com/user/repo", List.of("work"), List.of());
 
-        var addResult = mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(addRequest))
-            )
-            .andExpect(status().isOk())
-            .andReturn();
+        var addResult = mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(addRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
 
         LinkResponse added = objectMapper.readValue(addResult.getResponse().getContentAsString(), LinkResponse.class);
         assertThat(added.getUrl()).isEqualTo(addRequest.getLink());
         assertThat(added.getTags()).containsExactly("work");
 
         var getResult = mockMvc.perform(get("/links").header(TG_CHAT_HEADER, String.valueOf(chatId)))
-            .andExpect(status().isOk())
-            .andReturn();
+                .andExpect(status().isOk())
+                .andReturn();
 
-        ListLinksResponse list = objectMapper.readValue(getResult.getResponse().getContentAsString(), ListLinksResponse.class);
+        ListLinksResponse list =
+                objectMapper.readValue(getResult.getResponse().getContentAsString(), ListLinksResponse.class);
 
         assertThat(list.getSize()).isEqualTo(1);
         assertThat(list.getLinks()).hasSize(1);
@@ -93,13 +93,11 @@ abstract class AbstractScrapperRestApiTest {
 
         RemoveLinkRequest removeRequest = new RemoveLinkRequest(addRequest.getLink());
 
-        mockMvc.perform(
-                delete("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(removeRequest))
-            )
-            .andExpect(status().isOk());
+        mockMvc.perform(delete("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(removeRequest)))
+                .andExpect(status().isOk());
 
         ListLinksResponse list = getLinks(chatId);
         assertThat(list.getSize()).isEqualTo(0);
@@ -117,13 +115,11 @@ abstract class AbstractScrapperRestApiTest {
         long unknownChatId = 999;
         RemoveLinkRequest removeRequest = new RemoveLinkRequest(addRequest.getLink());
 
-        mockMvc.perform(
-                delete("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(unknownChatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(removeRequest))
-            )
-            .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(unknownChatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(removeRequest)))
+                .andExpect(status().isNotFound());
 
         ListLinksResponse list = getLinks(chatId);
         assertThat(list.getLinks()).hasSize(1);
@@ -136,13 +132,11 @@ abstract class AbstractScrapperRestApiTest {
 
         AddLinkRequest addRequest = new AddLinkRequest("https://github.com/user/repo", List.of(), List.of());
 
-        mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, "2")
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(addRequest))
-            )
-            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, "2")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(addRequest)))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -154,13 +148,11 @@ abstract class AbstractScrapperRestApiTest {
 
         AddLinkRequest addRequest = new AddLinkRequest("https://github.com/user/repo", List.of(), List.of());
 
-        mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(addRequest))
-            )
-            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(addRequest)))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -199,16 +191,15 @@ abstract class AbstractScrapperRestApiTest {
         AddLinkRequest addRequest = new AddLinkRequest("https://github.com/user/repo", List.of(), List.of());
         addLink(chatId, addRequest);
 
-        var result = mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(addRequest))
-            )
-            .andExpect(status().isConflict())
-            .andReturn();
+        var result = mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(addRequest)))
+                .andExpect(status().isConflict())
+                .andReturn();
 
-        ApiErrorResponse error = objectMapper.readValue(result.getResponse().getContentAsString(), ApiErrorResponse.class);
+        ApiErrorResponse error =
+                objectMapper.readValue(result.getResponse().getContentAsString(), ApiErrorResponse.class);
         assertThat(error.getCode()).isEqualTo("409");
         assertThat(error.getDescription()).isNotBlank();
     }
@@ -222,16 +213,15 @@ abstract class AbstractScrapperRestApiTest {
             { "tags": ["x"] }
             """;
 
-        var result = mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(invalidBody)
-            )
-            .andExpect(status().isBadRequest())
-            .andReturn();
+        var result = mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(invalidBody))
+                .andExpect(status().isBadRequest())
+                .andReturn();
 
-        ApiErrorResponse error = objectMapper.readValue(result.getResponse().getContentAsString(), ApiErrorResponse.class);
+        ApiErrorResponse error =
+                objectMapper.readValue(result.getResponse().getContentAsString(), ApiErrorResponse.class);
         assertThat(error.getCode()).isEqualTo("400");
         assertThat(error.getDescription()).isNotBlank();
         assertThat(error.getExceptionName()).isNotBlank();
@@ -243,19 +233,17 @@ abstract class AbstractScrapperRestApiTest {
     }
 
     private void addLink(long chatId, AddLinkRequest request) throws Exception {
-        mockMvc.perform(
-                post("/links")
-                    .header(TG_CHAT_HEADER, String.valueOf(chatId))
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(request))
-            )
-            .andExpect(status().isOk());
+        mockMvc.perform(post("/links")
+                        .header(TG_CHAT_HEADER, String.valueOf(chatId))
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
     }
 
     private ListLinksResponse getLinks(long chatId) throws Exception {
         var getResult = mockMvc.perform(get("/links").header(TG_CHAT_HEADER, String.valueOf(chatId)))
-            .andExpect(status().isOk())
-            .andReturn();
+                .andExpect(status().isOk())
+                .andReturn();
 
         return objectMapper.readValue(getResult.getResponse().getContentAsString(), ListLinksResponse.class);
     }

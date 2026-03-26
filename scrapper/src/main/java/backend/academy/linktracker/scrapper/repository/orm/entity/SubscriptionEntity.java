@@ -14,11 +14,11 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import lombok.Getter;
+import lombok.Setter;
 
 @Setter
 @Getter
@@ -43,10 +43,9 @@ public class SubscriptionEntity {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = "subscription_tags",
-        joinColumns = @JoinColumn(name = "subscription_id"),
-        inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
+            name = "subscription_tags",
+            joinColumns = @JoinColumn(name = "subscription_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<TagEntity> tags = new LinkedHashSet<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
@@ -54,8 +53,7 @@ public class SubscriptionEntity {
     @Column(name = "filter_value", nullable = false)
     private Set<String> filters = new LinkedHashSet<>();
 
-    public SubscriptionEntity() {
-    }
+    public SubscriptionEntity() {}
 
     public SubscriptionEntity(ChatEntity chat, LinkEntity link) {
         this.chat = chat;
@@ -68,5 +66,4 @@ public class SubscriptionEntity {
             createdAt = Instant.now();
         }
     }
-
 }

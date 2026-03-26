@@ -32,12 +32,11 @@ public class RestExceptionHandler {
         }
 
         ApiErrorResponse body = new ApiErrorResponse(
-            ERROR_DESCRIPTION_BAD_REQUEST,
-            ERROR_CODE_BAD_REQUEST,
-            exception.getClass().getSimpleName(),
-            String.join("; ", details),
-            toStacktrace(exception)
-        );
+                ERROR_DESCRIPTION_BAD_REQUEST,
+                ERROR_CODE_BAD_REQUEST,
+                exception.getClass().getSimpleName(),
+                String.join("; ", details),
+                toStacktrace(exception));
 
         log.info("rest_bad_request_validation_error message={}", body.exceptionMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -46,12 +45,11 @@ public class RestExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleConstraintViolation(ConstraintViolationException exception) {
         ApiErrorResponse body = new ApiErrorResponse(
-            ERROR_DESCRIPTION_BAD_REQUEST,
-            ERROR_CODE_BAD_REQUEST,
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            toStacktrace(exception)
-        );
+                ERROR_DESCRIPTION_BAD_REQUEST,
+                ERROR_CODE_BAD_REQUEST,
+                exception.getClass().getSimpleName(),
+                exception.getMessage(),
+                toStacktrace(exception));
 
         log.info("rest_bad_request_constraint_violation message={}", body.exceptionMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -60,12 +58,11 @@ public class RestExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleNotReadable(HttpMessageNotReadableException exception) {
         ApiErrorResponse body = new ApiErrorResponse(
-            ERROR_DESCRIPTION_BAD_REQUEST,
-            ERROR_CODE_BAD_REQUEST,
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            toStacktrace(exception)
-        );
+                ERROR_DESCRIPTION_BAD_REQUEST,
+                ERROR_CODE_BAD_REQUEST,
+                exception.getClass().getSimpleName(),
+                exception.getMessage(),
+                toStacktrace(exception));
 
         log.info("rest_bad_request_malformed_json message={}", body.exceptionMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);

@@ -29,34 +29,33 @@ public class StackOverflowClient {
     private final StackoverflowProperties properties;
 
     public StackOverflowClient(
-        @Qualifier("stackoverflowRestClient") RestClient stackoverflowRestClient,
-        StackoverflowProperties properties
-    ) {
+            @Qualifier("stackoverflowRestClient") RestClient stackoverflowRestClient,
+            StackoverflowProperties properties) {
         this.stackoverflowRestClient = stackoverflowRestClient;
         this.properties = properties;
     }
 
     public Optional<Instant> fetchQuestionLastActivity(long questionId) {
         try {
-            StackOverflowQuestionResponse response = stackoverflowRestClient.get()
-                .uri(uriBuilder -> {
-                    var builder = uriBuilder.path(QUESTIONS_PATH)
-                        .queryParam(QUERY_SITE, QUERY_SITE_VALUE);
+            StackOverflowQuestionResponse response = stackoverflowRestClient
+                    .get()
+                    .uri(uriBuilder -> {
+                        var builder = uriBuilder.path(QUESTIONS_PATH).queryParam(QUERY_SITE, QUERY_SITE_VALUE);
 
-                    String key = properties.getKey();
-                    if (key != null && !key.isBlank()) {
-                        builder = builder.queryParam(QUERY_KEY, key);
-                    }
+                        String key = properties.getKey();
+                        if (key != null && !key.isBlank()) {
+                            builder = builder.queryParam(QUERY_KEY, key);
+                        }
 
-                    String accessToken = properties.getAccessToken();
-                    if (accessToken != null && !accessToken.isBlank()) {
-                        builder = builder.queryParam(QUERY_ACCESS_TOKEN, accessToken);
-                    }
+                        String accessToken = properties.getAccessToken();
+                        if (accessToken != null && !accessToken.isBlank()) {
+                            builder = builder.queryParam(QUERY_ACCESS_TOKEN, accessToken);
+                        }
 
-                    return builder.build(questionId);
-                })
-                .retrieve()
-                .body(StackOverflowQuestionResponse.class);
+                        return builder.build(questionId);
+                    })
+                    .retrieve()
+                    .body(StackOverflowQuestionResponse.class);
 
             if (response == null) {
                 log.warn("event=stackoverflow_empty_body questionId={}", questionId);
@@ -66,18 +65,13 @@ public class StackOverflowClient {
             return response.extractLastActivityInstant();
         } catch (RestClientResponseException exception) {
             log.warn(
-                "event=stackoverflow_http_error questionId={} statusCode={} message={}",
-                questionId,
-                exception.getStatusCode().value(),
-                exception.getMessage()
-            );
+                    "event=stackoverflow_http_error questionId={} statusCode={} message={}",
+                    questionId,
+                    exception.getStatusCode().value(),
+                    exception.getMessage());
             return Optional.empty();
         } catch (RestClientException exception) {
-            log.warn(
-                "event=stackoverflow_client_error questionId={} message={}",
-                questionId,
-                exception.getMessage()
-            );
+            log.warn("event=stackoverflow_client_error questionId={} message={}", questionId, exception.getMessage());
             return Optional.empty();
         }
     }

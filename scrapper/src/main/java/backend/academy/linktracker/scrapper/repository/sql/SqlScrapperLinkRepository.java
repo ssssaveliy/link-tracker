@@ -8,13 +8,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -213,30 +213,30 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
 
     @Override
     public boolean remove(long chatId, String url) {
-        Optional<ScrapperLink> existing = findByUrl(chatId, url);
-        if (existing.isEmpty()) {
+        ScrapperLink existingLink = findByUrl(chatId, url).orElse(null);
+        if (existingLink == null) {
             return false;
         }
 
         jdbcTemplate.update(DELETE_SUBSCRIPTION_BY_CHAT_AND_URL_SQL, Map.of(CHAT_ID, chatId, URL, url));
-        jdbcTemplate.update(DELETE_ORPHAN_LINK_SQL, Map.of(LINK_ID, existing.get().getId()));
+        jdbcTemplate.update(DELETE_ORPHAN_LINK_SQL, Map.of(LINK_ID, existingLink.getId()));
         cleanupUnusedTags();
         return true;
     }
 
     @Override
     public boolean exists(long chatId, String url) {
-        Boolean exists = jdbcTemplate.queryForObject(EXISTS_SUBSCRIPTION_SQL, Map.of(CHAT_ID, chatId, URL, url), Boolean.class);
+        Boolean exists =
+                jdbcTemplate.queryForObject(EXISTS_SUBSCRIPTION_SQL, Map.of(CHAT_ID, chatId, URL, url), Boolean.class);
         return Boolean.TRUE.equals(exists);
     }
 
     @Override
     public List<ScrapperLink> findAll(long chatId, int limit, int offset) {
         List<SubscriptionRow> rows = jdbcTemplate.query(
-            FIND_CHAT_LINKS_PAGE_SQL,
-            Map.of(CHAT_ID, chatId, LIMIT, limit, OFFSET, offset),
-            (resultSet, rowNum) -> mapSubscriptionRow(resultSet)
-        );
+                FIND_CHAT_LINKS_PAGE_SQL,
+                Map.of(CHAT_ID, chatId, LIMIT, limit, OFFSET, offset),
+                (resultSet, rowNum) -> mapSubscriptionRow(resultSet));
 
         return buildChatLinks(rows, chatId);
     }
@@ -244,10 +244,9 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     public List<ScrapperLink> findAllGlobal(int limit, int offset) {
         return jdbcTemplate.query(
-            FIND_GLOBAL_LINKS_PAGE_SQL,
-            Map.of(LIMIT, limit, OFFSET, offset),
-            (resultSet, rowNum) -> mapGlobalLink(resultSet)
-        );
+                FIND_GLOBAL_LINKS_PAGE_SQL,
+                Map.of(LIMIT, limit, OFFSET, offset),
+                (resultSet, rowNum) -> mapGlobalLink(resultSet));
     }
 
     @Override
@@ -255,10 +254,9 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
         SubscriptionRow row;
         try {
             row = jdbcTemplate.queryForObject(
-                FIND_SUBSCRIPTION_BY_CHAT_AND_URL_SQL,
-                Map.of(CHAT_ID, chatId, URL, url),
-                (resultSet, rowNum) -> mapSubscriptionRow(resultSet)
-            );
+                    FIND_SUBSCRIPTION_BY_CHAT_AND_URL_SQL,
+                    Map.of(CHAT_ID, chatId, URL, url),
+                    (resultSet, rowNum) -> mapSubscriptionRow(resultSet));
         } catch (EmptyResultDataAccessException exception) {
             return Optional.empty();
         }
@@ -301,10 +299,7 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
 
     private long createSubscription(long chatId, long linkId) {
         Long subscriptionId = jdbcTemplate.queryForObject(
-            INSERT_SUBSCRIPTION_SQL,
-            Map.of(CHAT_ID, chatId, LINK_ID, linkId),
-            Long.class
-        );
+                INSERT_SUBSCRIPTION_SQL, Map.of(CHAT_ID, chatId, LINK_ID, linkId), Long.class);
         if (subscriptionId == null) {
             throw new IllegalStateException("Subscription id must be generated");
         }
@@ -323,9 +318,7 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
     private void saveFilters(long subscriptionId, List<String> filters) {
         for (String filter : CollectionNormalizer.normalizeStrings(filters)) {
             jdbcTemplate.update(
-                INSERT_SUBSCRIPTION_FILTER_SQL,
-                Map.of(SUBSCRIPTION_ID, subscriptionId, FILTER_VALUE, filter)
-            );
+                    INSERT_SUBSCRIPTION_FILTER_SQL, Map.of(SUBSCRIPTION_ID, subscriptionId, FILTER_VALUE, filter));
         }
     }
 
@@ -345,13 +338,12 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
         List<ScrapperLink> result = new ArrayList<>(rows.size());
         for (SubscriptionRow row : rows) {
             result.add(new ScrapperLink(
-                row.linkId(),
-                row.url(),
-                tagsBySubscriptionId.getOrDefault(row.subscriptionId(), List.of()),
-                filtersBySubscriptionId.getOrDefault(row.subscriptionId(), List.of()),
-                row.lastUpdated(),
-                List.of(chatId)
-            ));
+                    row.linkId(),
+                    row.url(),
+                    tagsBySubscriptionId.getOrDefault(row.subscriptionId(), List.of()),
+                    filtersBySubscriptionId.getOrDefault(row.subscriptionId(), List.of()),
+                    row.lastUpdated(),
+                    List.of(chatId)));
         }
 
         return result;
@@ -363,15 +355,10 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
         }
 
         Map<Long, List<String>> result = new LinkedHashMap<>();
-        jdbcTemplate.query(
-            FIND_TAGS_BY_SUBSCRIPTION_IDS_SQL,
-            Map.of(SUBSCRIPTION_IDS, subscriptionIds),
-            resultSet -> {
-                long subscriptionId = resultSet.getLong("subscription_id");
-                result.computeIfAbsent(subscriptionId, ignored -> new ArrayList<>())
-                    .add(resultSet.getString("name"));
-            }
-        );
+        jdbcTemplate.query(FIND_TAGS_BY_SUBSCRIPTION_IDS_SQL, Map.of(SUBSCRIPTION_IDS, subscriptionIds), resultSet -> {
+            long subscriptionId = resultSet.getLong("subscription_id");
+            result.computeIfAbsent(subscriptionId, ignored -> new ArrayList<>()).add(resultSet.getString("name"));
+        });
         return result;
     }
 
@@ -382,14 +369,11 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
 
         Map<Long, List<String>> result = new LinkedHashMap<>();
         jdbcTemplate.query(
-            FIND_FILTERS_BY_SUBSCRIPTION_IDS_SQL,
-            Map.of(SUBSCRIPTION_IDS, subscriptionIds),
-            resultSet -> {
-                long subscriptionId = resultSet.getLong("subscription_id");
-                result.computeIfAbsent(subscriptionId, ignored -> new ArrayList<>())
-                    .add(resultSet.getString("filter_value"));
-            }
-        );
+                FIND_FILTERS_BY_SUBSCRIPTION_IDS_SQL, Map.of(SUBSCRIPTION_IDS, subscriptionIds), resultSet -> {
+                    long subscriptionId = resultSet.getLong("subscription_id");
+                    result.computeIfAbsent(subscriptionId, ignored -> new ArrayList<>())
+                            .add(resultSet.getString("filter_value"));
+                });
         return result;
     }
 
@@ -399,13 +383,14 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
 
     private SubscriptionRow mapSubscriptionRow(ResultSet resultSet) throws SQLException {
         return new SubscriptionRow(
-            resultSet.getLong("subscription_id"),
-            resultSet.getLong("link_id"),
-            resultSet.getString("url"),
-            resultSet.getObject("last_updated", OffsetDateTime.class) == null
-                ? null
-                : resultSet.getObject("last_updated", OffsetDateTime.class).toInstant()
-        );
+                resultSet.getLong("subscription_id"),
+                resultSet.getLong("link_id"),
+                resultSet.getString("url"),
+                resultSet.getObject("last_updated", OffsetDateTime.class) == null
+                        ? null
+                        : resultSet
+                                .getObject("last_updated", OffsetDateTime.class)
+                                .toInstant());
     }
 
     private ScrapperLink mapGlobalLink(ResultSet resultSet) throws SQLException {
@@ -429,19 +414,19 @@ public class SqlScrapperLinkRepository implements ScrapperLinkRepository {
         }
 
         return new ScrapperLink(
-            resultSet.getLong("id"),
-            resultSet.getString("url"),
-            List.of(),
-            List.of(),
-            resultSet.getObject("last_updated", OffsetDateTime.class) == null
-                ? null
-                : resultSet.getObject("last_updated", OffsetDateTime.class).toInstant(),
-            CollectionNormalizer.sortLongs(chatIds)
-        );
+                resultSet.getLong("id"),
+                resultSet.getString("url"),
+                List.of(),
+                List.of(),
+                resultSet.getObject("last_updated", OffsetDateTime.class) == null
+                        ? null
+                        : resultSet
+                                .getObject("last_updated", OffsetDateTime.class)
+                                .toInstant(),
+                CollectionNormalizer.sortLongs(chatIds));
     }
 
-    private record SubscriptionRow(long subscriptionId, long linkId, String url, Instant lastUpdated) {
-    }
+    private record SubscriptionRow(long subscriptionId, long linkId, String url, Instant lastUpdated) {}
 
     private OffsetDateTime toOffsetDateTime(Instant instant) {
         return instant == null ? null : instant.atOffset(ZoneOffset.UTC);

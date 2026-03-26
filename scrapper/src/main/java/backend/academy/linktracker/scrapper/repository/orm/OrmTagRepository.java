@@ -5,10 +5,10 @@ import backend.academy.linktracker.scrapper.repository.orm.entity.TagEntity;
 import backend.academy.linktracker.scrapper.repository.orm.jpa.TagJpaRepository;
 import jakarta.persistence.EntityManager;
 import java.util.List;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @ConditionalOnProperty(prefix = "scrapper.storage", name = "access-type", havingValue = "ORM")
@@ -50,9 +50,8 @@ public class OrmTagRepository implements TagRepository {
     @Transactional(readOnly = true)
     public List<String> findAll(int limit, int offset) {
         int page = offset / limit;
-        return tagJpaRepository.findAllByOrderByNameAsc(PageRequest.of(page, limit))
-            .stream()
-            .map(TagEntity::getName)
-            .toList();
+        return tagJpaRepository.findAllByOrderByNameAsc(PageRequest.of(page, limit)).stream()
+                .map(TagEntity::getName)
+                .toList();
     }
 }

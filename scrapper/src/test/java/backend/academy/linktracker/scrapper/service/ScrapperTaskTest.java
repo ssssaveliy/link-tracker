@@ -32,9 +32,8 @@ class ScrapperTaskTest {
         addSubscription(repository, 2, url2, baseline);
 
         Map<String, Instant> remote = Map.of(
-            url1, Instant.parse("2020-01-02T00:00:00Z"),
-            url2, Instant.parse("2020-01-03T00:00:00Z")
-        );
+                url1, Instant.parse("2020-01-02T00:00:00Z"),
+                url2, Instant.parse("2020-01-03T00:00:00Z"));
 
         LinkUpdateChecker checker = new LinkUpdateChecker(null, null, null) {
             @Override
@@ -58,11 +57,9 @@ class ScrapperTaskTest {
 
         assertThat(byUrl).containsKeys(url1, url2);
 
-        assertThat(byUrl.get(url1).getTgChatIds())
-            .containsExactlyInAnyOrder(1L, 2L);
+        assertThat(byUrl.get(url1).getTgChatIds()).containsExactlyInAnyOrder(1L, 2L);
 
-        assertThat(byUrl.get(url2).getTgChatIds())
-            .containsExactly(2L);
+        assertThat(byUrl.get(url2).getTgChatIds()).containsExactly(2L);
 
         Map<String, Instant> after = lastUpdatedByUrl(repository);
         assertThat(after.get(url1)).isEqualTo(remote.get(url1));
@@ -97,7 +94,6 @@ class ScrapperTaskTest {
         Map<String, Instant> after = lastUpdatedByUrl(repository);
         assertThat(after.get(url)).isEqualTo(baseline);
     }
-
 
     private StorageProperties storageProperties() {
         StorageProperties storageProperties = new StorageProperties();

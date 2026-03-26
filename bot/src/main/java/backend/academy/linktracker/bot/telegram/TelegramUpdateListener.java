@@ -31,9 +31,9 @@ public class TelegramUpdateListener implements UpdatesListener {
                 botCommandService.handle(telegramBot, update);
             } catch (Exception exception) {
                 Integer updateId = update == null ? null : update.updateId();
-                log.warn("telegram_update_processing_failed updateId={} error={}", updateId, exception.getMessage(), exception);
+                log.warn("telegram_update_processing_failed updateId={}", updateId, exception);
             }
         }
-        return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        return CONFIRMED_UPDATES_ALL;
     }
 }

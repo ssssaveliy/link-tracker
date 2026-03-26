@@ -17,16 +17,15 @@ class BotCommandServiceListAndUntrackTest extends BotCommandServiceTestBase {
     private static final String MSG_INVALID_URL = "Некорректная ссылка";
     private static final String MSG_NO_LINKS = "Список отслеживаемых ссылок пуст";
     private static final String MSG_UNKNOWN_COMMAND =
-        "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список команд.";
+            "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список команд.";
 
     @Test
     void listWithLinks_sendsFormattedListMessage() {
         long chatId = 200;
 
         var links = List.of(
-            new LinkResponse(1L, "https://github.com/user1/repo1", List.of("work", "bug"), List.of()),
-            new LinkResponse(2L, "https://stackoverflow.com/questions/1", List.of(), List.of())
-        );
+                new LinkResponse(1L, "https://github.com/user1/repo1", List.of("work", "bug"), List.of()),
+                new LinkResponse(2L, "https://stackoverflow.com/questions/1", List.of(), List.of()));
         fakeScrapperClient.givenGetLinksResponse(new ListLinksResponse(links, links.size()));
 
         List<Update> updates = telegramUpdates(chatId, "/list");
@@ -62,9 +61,8 @@ class BotCommandServiceListAndUntrackTest extends BotCommandServiceTestBase {
         long chatId = 202;
 
         var links = List.of(
-            new LinkResponse(1L, "https://github.com/user1/repo1", List.of("work", "bug"), List.of()),
-            new LinkResponse(2L, "https://github.com/user2/repo2", List.of("docs"), List.of())
-        );
+                new LinkResponse(1L, "https://github.com/user1/repo1", List.of("work", "bug"), List.of()),
+                new LinkResponse(2L, "https://github.com/user2/repo2", List.of("docs"), List.of()));
         fakeScrapperClient.givenGetLinksResponse(new ListLinksResponse(links, links.size()));
 
         List<Update> updates = telegramUpdates(chatId, "/list bug");
@@ -94,10 +92,7 @@ class BotCommandServiceListAndUntrackTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).hasSize(1);
         assertThat(fakeScrapperClient.getRemoveCalls()).hasSize(1);
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_UNTRACK_URL,
-            MSG_LINK_REMOVED
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_UNTRACK_URL, MSG_LINK_REMOVED);
     }
 
     @Test
@@ -113,10 +108,7 @@ class BotCommandServiceListAndUntrackTest extends BotCommandServiceTestBase {
         handle(updates.get(1));
 
         assertThat(state(chatId)).isEqualTo(BotState.NONE);
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_UNTRACK_URL,
-            MSG_LINK_NOT_FOUND
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_UNTRACK_URL, MSG_LINK_NOT_FOUND);
     }
 
     @Test
@@ -131,10 +123,7 @@ class BotCommandServiceListAndUntrackTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).isEmpty();
         assertThat(fakeScrapperClient.getRemoveCalls()).isEmpty();
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_UNTRACK_URL,
-            MSG_INVALID_URL
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_UNTRACK_URL, MSG_INVALID_URL);
     }
 
     @Test

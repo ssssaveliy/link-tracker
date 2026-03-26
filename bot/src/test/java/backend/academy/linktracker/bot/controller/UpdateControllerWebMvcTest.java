@@ -17,8 +17,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -56,14 +56,13 @@ class UpdateControllerWebMvcTest {
     void resetWireMock() {
         wireMockServer.resetAll();
         wireMockServer.stubFor(
-            post(urlMatching("/bot[^/]+/sendMessage"))
-                .willReturn(
-                    aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("{\"ok\":true,\"result\":{\"message_id\":1,\"date\":0,\"chat\":{\"id\":1,\"type\":\"private\"},\"text\":\"ok\"}}")
-                )
-        );
+                post(urlMatching("/bot[^/]+/sendMessage"))
+                        .willReturn(
+                                aResponse()
+                                        .withStatus(200)
+                                        .withHeader("Content-Type", "application/json")
+                                        .withBody(
+                                                "{\"ok\":true,\"result\":{\"message_id\":1,\"date\":0,\"chat\":{\"id\":1,\"type\":\"private\"},\"text\":\"ok\"}}")));
     }
 
     @Test
@@ -77,12 +76,10 @@ class UpdateControllerWebMvcTest {
             }
             """;
 
-        mockMvc.perform(
-                MockMvcRequestBuilders.post("/updates")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(body)
-            )
-            .andExpect(status().isOk());
+        mockMvc.perform(MockMvcRequestBuilders.post("/updates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
 
         wireMockServer.verify(2, postRequestedFor(urlMatching("/bot[^/]+/sendMessage")));
     }
@@ -98,13 +95,11 @@ class UpdateControllerWebMvcTest {
             }
             """;
 
-        var mvcResult = mockMvc.perform(
-                MockMvcRequestBuilders.post("/updates")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(body)
-            )
-            .andExpect(status().isBadRequest())
-            .andReturn();
+        var mvcResult = mockMvc.perform(MockMvcRequestBuilders.post("/updates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
         ApiErrorResponse error = objectMapper.readValue(responseBody, ApiErrorResponse.class);
@@ -123,8 +118,8 @@ class UpdateControllerWebMvcTest {
         @Primary
         TelegramBot telegramBot() {
             return new TelegramBot.Builder(TELEGRAM_TOKEN)
-                .apiUrl(wireMockServer.baseUrl() + "/bot")
-                .build();
+                    .apiUrl(wireMockServer.baseUrl() + "/bot")
+                    .build();
         }
     }
 }

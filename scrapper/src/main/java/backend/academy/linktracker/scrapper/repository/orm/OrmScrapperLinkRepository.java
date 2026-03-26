@@ -36,12 +36,11 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     private final EntityManager entityManager;
 
     public OrmScrapperLinkRepository(
-        ChatJpaRepository chatJpaRepository,
-        LinkJpaRepository linkJpaRepository,
-        SubscriptionJpaRepository subscriptionJpaRepository,
-        TagJpaRepository tagJpaRepository,
-        EntityManager entityManager
-    ) {
+            ChatJpaRepository chatJpaRepository,
+            LinkJpaRepository linkJpaRepository,
+            SubscriptionJpaRepository subscriptionJpaRepository,
+            TagJpaRepository tagJpaRepository,
+            EntityManager entityManager) {
         this.chatJpaRepository = chatJpaRepository;
         this.linkJpaRepository = linkJpaRepository;
         this.subscriptionJpaRepository = subscriptionJpaRepository;
@@ -53,8 +52,9 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Transactional
     public void add(long chatId, ScrapperLink link) {
         ChatEntity chatEntity = chatJpaRepository.getReferenceById(chatId);
-        LinkEntity linkEntity = linkJpaRepository.findByUrl(link.getUrl())
-            .orElseGet(() -> linkJpaRepository.save(new LinkEntity(link.getUrl(), link.getLastUpdated())));
+        LinkEntity linkEntity = linkJpaRepository
+                .findByUrl(link.getUrl())
+                .orElseGet(() -> linkJpaRepository.save(new LinkEntity(link.getUrl(), link.getLastUpdated())));
 
         if (linkEntity.getLastUpdated() == null && link.getLastUpdated() != null) {
             linkEntity.setLastUpdated(link.getLastUpdated());
@@ -70,12 +70,14 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     @Transactional
     public boolean remove(long chatId, String url) {
-        Optional<SubscriptionEntity> subscriptionOptional = subscriptionJpaRepository.findDetailedByChatIdAndUrl(chatId, url);
-        if (subscriptionOptional.isEmpty()) {
+        SubscriptionEntity subscriptionEntity = subscriptionJpaRepository
+                .findDetailedByChatIdAndUrl(chatId, url)
+                .orElse(null);
+        if (subscriptionEntity == null) {
             return false;
         }
 
-        subscriptionJpaRepository.delete(subscriptionOptional.get());
+        subscriptionJpaRepository.delete(subscriptionEntity);
         subscriptionJpaRepository.flush();
         cleanupOrphans();
         return true;
@@ -90,14 +92,14 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     @Transactional(readOnly = true)
     public List<ScrapperLink> findAll(long chatId, int limit, int offset) {
-        List<Long> subscriptionIds = entityManager.createQuery(
-                "select subscription.id from SubscriptionEntity subscription where subscription.chat.chatId = :chatId order by subscription.id",
-                Long.class
-            )
-            .setParameter("chatId", chatId)
-            .setMaxResults(limit)
-            .setFirstResult(offset)
-            .getResultList();
+        List<Long> subscriptionIds = entityManager
+                .createQuery(
+                        "select subscription.id from SubscriptionEntity subscription where subscription.chat.chatId = :chatId order by subscription.id",
+                        Long.class)
+                .setParameter("chatId", chatId)
+                .setMaxResults(limit)
+                .setFirstResult(offset)
+                .getResultList();
 
         if (subscriptionIds.isEmpty()) {
             return List.of();
@@ -123,13 +125,11 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     @Transactional(readOnly = true)
     public List<ScrapperLink> findAllGlobal(int limit, int offset) {
-        List<Long> linkIds = entityManager.createQuery(
-                "select link.id from LinkEntity link order by link.id",
-                Long.class
-            )
-            .setMaxResults(limit)
-            .setFirstResult(offset)
-            .getResultList();
+        List<Long> linkIds = entityManager
+                .createQuery("select link.id from LinkEntity link order by link.id", Long.class)
+                .setMaxResults(limit)
+                .setFirstResult(offset)
+                .getResultList();
 
         if (linkIds.isEmpty()) {
             return List.of();
@@ -144,8 +144,9 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
         Map<Long, List<Long>> chatIdsByLinkId = new LinkedHashMap<>();
         for (SubscriptionEntity subscription : subscriptionJpaRepository.findAllWithChatAndLinkByLinkIds(linkIds)) {
             Long linkId = subscription.getLink().getId();
-            chatIdsByLinkId.computeIfAbsent(linkId, ignored -> new ArrayList<>())
-                .add(subscription.getChat().getChatId());
+            chatIdsByLinkId
+                    .computeIfAbsent(linkId, ignored -> new ArrayList<>())
+                    .add(subscription.getChat().getChatId());
         }
 
         List<ScrapperLink> result = new ArrayList<>(linkIds.size());
@@ -153,13 +154,12 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
             LinkEntity link = linksById.get(linkId);
             if (link != null) {
                 result.add(new ScrapperLink(
-                    link.getId(),
-                    link.getUrl(),
-                    List.of(),
-                    List.of(),
-                    link.getLastUpdated(),
-                    CollectionNormalizer.sortLongs(chatIdsByLinkId.getOrDefault(linkId, List.of()))
-                ));
+                        link.getId(),
+                        link.getUrl(),
+                        List.of(),
+                        List.of(),
+                        link.getLastUpdated(),
+                        CollectionNormalizer.sortLongs(chatIdsByLinkId.getOrDefault(linkId, List.of()))));
             }
         }
 
@@ -169,8 +169,7 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     @Transactional(readOnly = true)
     public Optional<ScrapperLink> findByUrl(long chatId, String url) {
-        return subscriptionJpaRepository.findDetailedByChatIdAndUrl(chatId, url)
-            .map(this::toChatLink);
+        return subscriptionJpaRepository.findDetailedByChatIdAndUrl(chatId, url).map(this::toChatLink);
     }
 
     @Override
@@ -184,12 +183,11 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
     @Override
     @Transactional
     public boolean updateLastUpdated(long linkId, Instant lastUpdated) {
-        Optional<LinkEntity> linkOptional = linkJpaRepository.findById(linkId);
-        if (linkOptional.isEmpty()) {
+        LinkEntity linkEntity = linkJpaRepository.findById(linkId).orElse(null);
+        if (linkEntity == null) {
             return false;
         }
 
-        LinkEntity linkEntity = linkOptional.get();
         linkEntity.setLastUpdated(lastUpdated);
         linkJpaRepository.save(linkEntity);
         return true;
@@ -221,13 +219,12 @@ public class OrmScrapperLinkRepository implements ScrapperLinkRepository {
 
     private ScrapperLink toChatLink(SubscriptionEntity subscription) {
         return new ScrapperLink(
-            subscription.getLink().getId(),
-            subscription.getLink().getUrl(),
-            extractTagNames(subscription.getTags()),
-            CollectionNormalizer.sortStrings(subscription.getFilters()),
-            subscription.getLink().getLastUpdated(),
-            List.of(subscription.getChat().getChatId())
-        );
+                subscription.getLink().getId(),
+                subscription.getLink().getUrl(),
+                extractTagNames(subscription.getTags()),
+                CollectionNormalizer.sortStrings(subscription.getFilters()),
+                subscription.getLink().getLastUpdated(),
+                List.of(subscription.getChat().getChatId()));
     }
 
     private List<String> extractTagNames(Collection<TagEntity> tags) {

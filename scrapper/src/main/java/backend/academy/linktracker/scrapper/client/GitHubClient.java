@@ -25,26 +25,24 @@ public class GitHubClient {
     private final RestClient githubRestClient;
     private final GithubProperties githubProperties;
 
-    public GitHubClient(
-        @Qualifier("githubRestClient") RestClient githubRestClient,
-        GithubProperties githubProperties
-    ) {
+    public GitHubClient(@Qualifier("githubRestClient") RestClient githubRestClient, GithubProperties githubProperties) {
         this.githubRestClient = githubRestClient;
         this.githubProperties = githubProperties;
     }
 
     public Optional<Instant> fetchRepositoryLastUpdated(String owner, String repo) {
         try {
-            GitHubRepoResponse response = githubRestClient.get()
-                .uri(REPO_PATH, owner, repo)
-                .headers(headers -> {
-                    String token = githubProperties.getToken();
-                    if (token != null && !token.isBlank()) {
-                        headers.set(AUTHORIZATION_HEADER, BEARER_PREFIX + token);
-                    }
-                })
-                .retrieve()
-                .body(GitHubRepoResponse.class);
+            GitHubRepoResponse response = githubRestClient
+                    .get()
+                    .uri(REPO_PATH, owner, repo)
+                    .headers(headers -> {
+                        String token = githubProperties.getToken();
+                        if (token != null && !token.isBlank()) {
+                            headers.set(AUTHORIZATION_HEADER, BEARER_PREFIX + token);
+                        }
+                    })
+                    .retrieve()
+                    .body(GitHubRepoResponse.class);
 
             if (response == null) {
                 log.warn("event=github_repo_empty_body owner={} repo={}", owner, repo);
@@ -65,20 +63,14 @@ public class GitHubClient {
             return Optional.empty();
         } catch (RestClientResponseException exception) {
             log.warn(
-                "event=github_http_error owner={} repo={} statusCode={} message={}",
-                owner,
-                repo,
-                exception.getStatusCode().value(),
-                exception.getMessage()
-            );
+                    "event=github_http_error owner={} repo={} statusCode={} message={}",
+                    owner,
+                    repo,
+                    exception.getStatusCode().value(),
+                    exception.getMessage());
             return Optional.empty();
         } catch (RestClientException exception) {
-            log.warn(
-                "event=github_client_error owner={} repo={} message={}",
-                owner,
-                repo,
-                exception.getMessage()
-            );
+            log.warn("event=github_client_error owner={} repo={} message={}", owner, repo, exception.getMessage());
             return Optional.empty();
         }
     }

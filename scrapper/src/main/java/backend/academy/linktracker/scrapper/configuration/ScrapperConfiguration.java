@@ -11,27 +11,20 @@ public class ScrapperConfiguration {
     private static final String GITHUB_BASE_URL = "https://api.github.com";
     private static final String STACKOVERFLOW_BASE_URL = "https://api.stackexchange.com/2.3";
 
-    public ScrapperConfiguration() {
-    }
+    public ScrapperConfiguration() {}
 
     @Bean
     public RestClient githubRestClient() {
-        return RestClient.builder()
-            .baseUrl(GITHUB_BASE_URL)
-            .build();
+        return RestClient.builder().baseUrl(GITHUB_BASE_URL).build();
     }
 
     @Bean
     public RestClient stackoverflowRestClient() {
-        return RestClient.builder()
-            .baseUrl(STACKOVERFLOW_BASE_URL)
-            .build();
+        return RestClient.builder().baseUrl(STACKOVERFLOW_BASE_URL).build();
     }
 
     @Bean
     public RestClient botRestClient(ScrapperProperties scrapperProperties) {
-        return RestClient.builder()
-            .baseUrl(scrapperProperties.getBotBaseUrl())
-            .build();
+        return RestClient.builder().baseUrl(scrapperProperties.getBotBaseUrl()).build();
     }
 }

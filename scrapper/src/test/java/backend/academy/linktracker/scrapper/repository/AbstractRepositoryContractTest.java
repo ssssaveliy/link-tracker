@@ -37,7 +37,8 @@ abstract class AbstractRepositoryContractTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbcTemplate.execute("TRUNCATE TABLE subscription_filters, subscription_tags, subscriptions, tags, links, chats RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute(
+                "TRUNCATE TABLE subscription_filters, subscription_tags, subscriptions, tags, links, chats RESTART IDENTITY CASCADE");
     }
 
     @Test
@@ -73,15 +74,21 @@ abstract class AbstractRepositoryContractTest {
         chatRepository.save(chatId);
         scrapperLinkRepository.add(chatId, createLink(List.of(), List.of()));
 
-        assertThat(scrapperLinkRepository.exists(chatId, "https://github.com/user/repo")).isTrue();
+        assertThat(scrapperLinkRepository.exists(chatId, "https://github.com/user/repo"))
+                .isTrue();
     }
 
     @Test
     void switchingImplementation_usesExpectedRepositories() {
-        assertThat(applicationContext.getBean(ChatRepository.class).getClass().getName()).contains(expectedImplementationMarker());
-        assertThat(applicationContext.getBean(ScrapperLinkRepository.class).getClass().getName())
-            .contains(expectedImplementationMarker());
-        assertThat(applicationContext.getBean(TagRepository.class).getClass().getName()).contains(expectedImplementationMarker());
+        assertThat(applicationContext.getBean(ChatRepository.class).getClass().getName())
+                .contains(expectedImplementationMarker());
+        assertThat(applicationContext
+                        .getBean(ScrapperLinkRepository.class)
+                        .getClass()
+                        .getName())
+                .contains(expectedImplementationMarker());
+        assertThat(applicationContext.getBean(TagRepository.class).getClass().getName())
+                .contains(expectedImplementationMarker());
     }
 
     @Test
@@ -103,13 +110,17 @@ abstract class AbstractRepositoryContractTest {
         chatRepository.save(chatId);
         scrapperLinkRepository.add(chatId, createLink(List.of(), List.of()));
 
-        ScrapperLink stored = scrapperLinkRepository.findByUrl(chatId, "https://github.com/user/repo").orElseThrow();
+        ScrapperLink stored = scrapperLinkRepository
+                .findByUrl(chatId, "https://github.com/user/repo")
+                .orElseThrow();
         Instant updatedTime = FIXED_TIME.plusSeconds(3600);
 
         boolean updated = scrapperLinkRepository.updateLastUpdated(stored.getId(), updatedTime);
 
         assertThat(updated).isTrue();
-        ScrapperLink reloaded = scrapperLinkRepository.findByUrl(chatId, "https://github.com/user/repo").orElseThrow();
+        ScrapperLink reloaded = scrapperLinkRepository
+                .findByUrl(chatId, "https://github.com/user/repo")
+                .orElseThrow();
         assertThat(reloaded.getLastUpdated()).isEqualTo(updatedTime);
     }
 

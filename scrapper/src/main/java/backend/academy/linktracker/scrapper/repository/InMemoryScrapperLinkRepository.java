@@ -45,7 +45,8 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
 
         String url = link.getUrl();
 
-        ScrapperLink global = globalLinksByUrl.computeIfAbsent(url, ignored -> createGlobalLink(url, link.getLastUpdated()));
+        ScrapperLink global =
+                globalLinksByUrl.computeIfAbsent(url, ignored -> createGlobalLink(url, link.getLastUpdated()));
 
         Instant incomingLastUpdated = link.getLastUpdated();
         if (global.getLastUpdated() == null && incomingLastUpdated != null) {
@@ -54,12 +55,12 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
 
         Subscription subscription = new Subscription(safeStringList(link.getTags()), safeStringList(link.getFilters()));
         subscriptionsByChat
-            .computeIfAbsent(chatId, ignored -> new ConcurrentHashMap<>())
-            .put(url, subscription);
+                .computeIfAbsent(chatId, ignored -> new ConcurrentHashMap<>())
+                .put(url, subscription);
 
         chatIdsByUrl
-            .computeIfAbsent(url, ignored -> ConcurrentHashMap.newKeySet())
-            .add(chatId);
+                .computeIfAbsent(url, ignored -> ConcurrentHashMap.newKeySet())
+                .add(chatId);
 
         refreshGlobalChatIds(url);
 
@@ -228,14 +229,8 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
     private ScrapperLink createGlobalLink(String url, Instant lastUpdated) {
         long id = idSequence.incrementAndGet();
 
-        ScrapperLink link = new ScrapperLink(
-            id,
-            url,
-            EMPTY_STRING_LIST,
-            EMPTY_STRING_LIST,
-            lastUpdated,
-            EMPTY_LONG_LIST
-        );
+        ScrapperLink link =
+                new ScrapperLink(id, url, EMPTY_STRING_LIST, EMPTY_STRING_LIST, lastUpdated, EMPTY_LONG_LIST);
 
         urlById.put(id, url);
 
@@ -245,26 +240,24 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
 
     private ScrapperLink buildChatView(long chatId, ScrapperLink global, Subscription subscription) {
         return new ScrapperLink(
-            global.getId(),
-            global.getUrl(),
-            subscription.tags(),
-            subscription.filters(),
-            global.getLastUpdated(),
-            List.of(chatId)
-        );
+                global.getId(),
+                global.getUrl(),
+                subscription.tags(),
+                subscription.filters(),
+                global.getLastUpdated(),
+                List.of(chatId));
     }
 
     private ScrapperLink copyGlobal(ScrapperLink global) {
         List<Long> chatIds = global.getChatIds() == null ? List.of() : new ArrayList<>(global.getChatIds());
 
         return new ScrapperLink(
-            global.getId(),
-            global.getUrl(),
-            EMPTY_STRING_LIST,
-            EMPTY_STRING_LIST,
-            global.getLastUpdated(),
-            chatIds
-        );
+                global.getId(),
+                global.getUrl(),
+                EMPTY_STRING_LIST,
+                EMPTY_STRING_LIST,
+                global.getLastUpdated(),
+                chatIds);
     }
 
     private void refreshGlobalChatIds(String url) {
@@ -295,6 +288,5 @@ public class InMemoryScrapperLinkRepository implements ScrapperLinkRepository {
         return new ArrayList<>(list);
     }
 
-    private record Subscription(List<String> tags, List<String> filters) {
-    }
+    private record Subscription(List<String> tags, List<String> filters) {}
 }

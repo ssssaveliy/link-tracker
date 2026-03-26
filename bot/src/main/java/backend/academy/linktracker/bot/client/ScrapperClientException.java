@@ -11,16 +11,10 @@ public class ScrapperClientException extends RuntimeException {
     private final String responseBody;
 
     public ScrapperClientException(
-        String message,
-        int statusCode,
-        ApiErrorResponse apiErrorResponse,
-        String responseBody,
-        Throwable cause
-    ) {
+            String message, int statusCode, ApiErrorResponse apiErrorResponse, String responseBody, Throwable cause) {
         super(message, cause);
         this.statusCode = statusCode;
         this.apiErrorResponse = apiErrorResponse;
         this.responseBody = responseBody;
     }
-
 }

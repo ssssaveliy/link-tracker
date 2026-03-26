@@ -25,35 +25,28 @@ public class RestBotClient implements BotClient {
     @Override
     public boolean sendUpdate(LinkUpdateRequest update) {
         try {
-            botRestClient.post()
-                .uri(UPDATES_PATH)
-                .body(update)
-                .retrieve()
-                .toBodilessEntity();
+            botRestClient.post().uri(UPDATES_PATH).body(update).retrieve().toBodilessEntity();
 
             log.info(
-                "event=bot_update_sent linkId={} url={} tgChatIdsCount={}",
-                update.getId(),
-                update.getUrl(),
-                update.getTgChatIds() == null ? 0 : update.getTgChatIds().size()
-            );
+                    "event=bot_update_sent linkId={} url={} tgChatIdsCount={}",
+                    update.getId(),
+                    update.getUrl(),
+                    update.getTgChatIds() == null ? 0 : update.getTgChatIds().size());
             return true;
         } catch (RestClientResponseException exception) {
             log.warn(
-                "event=bot_update_http_error linkId={} url={} statusCode={} message={}",
-                update.getId(),
-                update.getUrl(),
-                exception.getStatusCode().value(),
-                exception.getMessage()
-            );
+                    "event=bot_update_http_error linkId={} url={} statusCode={} message={}",
+                    update.getId(),
+                    update.getUrl(),
+                    exception.getStatusCode().value(),
+                    exception.getMessage());
             return false;
         } catch (RestClientException exception) {
             log.warn(
-                "event=bot_update_client_error linkId={} url={} message={}",
-                update.getId(),
-                update.getUrl(),
-                exception.getMessage()
-            );
+                    "event=bot_update_client_error linkId={} url={} message={}",
+                    update.getId(),
+                    update.getUrl(),
+                    exception.getMessage());
             return false;
         }
     }

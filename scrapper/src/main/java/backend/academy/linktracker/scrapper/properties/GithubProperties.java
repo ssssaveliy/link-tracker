@@ -11,7 +11,5 @@ public class GithubProperties {
 
     private String token;
 
-    public GithubProperties() {
-    }
-
+    public GithubProperties() {}
 }

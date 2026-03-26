@@ -21,7 +21,5 @@ public class ScrapperProperties {
     @Positive
     private long intervalMs;
 
-    public ScrapperProperties() {
-    }
-
+    public ScrapperProperties() {}
 }

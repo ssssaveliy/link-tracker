@@ -36,10 +36,7 @@ public class RestScrapperClient implements ScrapperClient {
     @Override
     public void registerChat(long chatId) {
         try {
-            restClient.post()
-                .uri(TG_CHAT_PATH, chatId)
-                .retrieve()
-                .toBodilessEntity();
+            restClient.post().uri(TG_CHAT_PATH, chatId).retrieve().toBodilessEntity();
 
             log.info("scrapper_register_chat_success chatId={}", chatId);
         } catch (RestClientResponseException exception) {
@@ -51,33 +48,24 @@ public class RestScrapperClient implements ScrapperClient {
             throw toScrapperClientException("Failed to register chat in scrapper", exception);
         } catch (RestClientException exception) {
             throw new ScrapperClientException(
-                "Failed to register chat in scrapper (network error)",
-                0,
-                null,
-                null,
-                exception
-            );
+                    "Failed to register chat in scrapper (network error)", 0, null, null, exception);
         }
     }
 
     @Override
     public void addLink(long chatId, AddLinkRequest request) {
         try {
-            LinkResponse response = restClient.post()
-                .uri(LINKS_PATH)
-                .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
-                .body(request)
-                .retrieve()
-                .body(LinkResponse.class);
+            LinkResponse response = restClient
+                    .post()
+                    .uri(LINKS_PATH)
+                    .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
+                    .body(request)
+                    .retrieve()
+                    .body(LinkResponse.class);
 
             if (response == null) {
                 throw new ScrapperClientException(
-                    "Scrapper returned empty response body for addLink",
-                    0,
-                    null,
-                    null,
-                    null
-                );
+                        "Scrapper returned empty response body for addLink", 0, null, null, null);
             }
 
             log.info("scrapper_add_link_success chatId={} url={}", chatId, request.link());
@@ -85,33 +73,24 @@ public class RestScrapperClient implements ScrapperClient {
             throw toScrapperClientException("Failed to add link in scrapper", exception);
         } catch (RestClientException exception) {
             throw new ScrapperClientException(
-                "Failed to add link in scrapper (network error)",
-                0,
-                null,
-                null,
-                exception
-            );
+                    "Failed to add link in scrapper (network error)", 0, null, null, exception);
         }
     }
 
     @Override
     public void removeLink(long chatId, RemoveLinkRequest request) {
         try {
-            LinkResponse response = restClient.method(org.springframework.http.HttpMethod.DELETE)
-                .uri(LINKS_PATH)
-                .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
-                .body(request)
-                .retrieve()
-                .body(LinkResponse.class);
+            LinkResponse response = restClient
+                    .method(org.springframework.http.HttpMethod.DELETE)
+                    .uri(LINKS_PATH)
+                    .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
+                    .body(request)
+                    .retrieve()
+                    .body(LinkResponse.class);
 
             if (response == null) {
                 throw new ScrapperClientException(
-                    "Scrapper returned empty response body for removeLink",
-                    0,
-                    null,
-                    null,
-                    null
-                );
+                        "Scrapper returned empty response body for removeLink", 0, null, null, null);
             }
 
             log.info("scrapper_remove_link_success chatId={} url={}", chatId, request.link());
@@ -119,32 +98,23 @@ public class RestScrapperClient implements ScrapperClient {
             throw toScrapperClientException("Failed to remove link in scrapper", exception);
         } catch (RestClientException exception) {
             throw new ScrapperClientException(
-                "Failed to remove link in scrapper (network error)",
-                0,
-                null,
-                null,
-                exception
-            );
+                    "Failed to remove link in scrapper (network error)", 0, null, null, exception);
         }
     }
 
     @Override
     public ListLinksResponse getLinks(long chatId) {
         try {
-            ListLinksResponse response = restClient.get()
-                .uri(LINKS_PATH)
-                .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
-                .retrieve()
-                .body(ListLinksResponse.class);
+            ListLinksResponse response = restClient
+                    .get()
+                    .uri(LINKS_PATH)
+                    .header(HEADER_TG_CHAT_ID, String.valueOf(chatId))
+                    .retrieve()
+                    .body(ListLinksResponse.class);
 
             if (response == null) {
                 throw new ScrapperClientException(
-                    "Scrapper returned empty response body for getLinks",
-                    0,
-                    null,
-                    null,
-                    null
-                );
+                        "Scrapper returned empty response body for getLinks", 0, null, null, null);
             }
 
             log.info("scrapper_get_links_success chatId={} size={}", chatId, response.size());
@@ -153,12 +123,7 @@ public class RestScrapperClient implements ScrapperClient {
             throw toScrapperClientException("Failed to get links from scrapper", exception);
         } catch (RestClientException exception) {
             throw new ScrapperClientException(
-                "Failed to get links from scrapper (network error)",
-                0,
-                null,
-                null,
-                exception
-            );
+                    "Failed to get links from scrapper (network error)", 0, null, null, exception);
         }
     }
 
@@ -168,13 +133,12 @@ public class RestScrapperClient implements ScrapperClient {
 
         int statusCode = exception.getStatusCode().value();
 
-        exception.getResponseBodyAsByteArray();
+        byte[] responseBodyBytes = exception.getResponseBodyAsByteArray();
         log.warn(
-            "scrapper_http_error statusCode={} responseBodyBytes={} message={}",
-            statusCode,
-            exception.getResponseBodyAsByteArray().length,
-            exception.getMessage()
-        );
+                "scrapper_http_error statusCode={} responseBodyBytes={} message={}",
+                statusCode,
+                responseBodyBytes.length,
+                exception.getMessage());
 
         return new ScrapperClientException(message, statusCode, apiError, body, exception);
     }

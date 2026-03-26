@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test;
 class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
 
     private static final String MSG_ENTER_TRACK_URL = "Введите ссылку для отслеживания:";
-    private static final String MSG_ENTER_TAGS =
-        "Введите теги через запятую (или пустое сообщение) либо /cancel:";
+    private static final String MSG_ENTER_TAGS = "Введите теги через запятую (или пустое сообщение) либо /cancel:";
     private static final String MSG_LINK_ADDED = "Ссылка добавлена";
     private static final String MSG_LINK_ALREADY_TRACKED = "Ссылка уже отслеживается";
     private static final String MSG_INVALID_URL = "Некорректная ссылка";
@@ -39,9 +38,9 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(state(chatId)).isEqualTo(BotState.NONE);
 
         assertThat(fakeScrapperClient.getRegisterCalls())
-            .hasSize(1)
-            .first()
-            .returns(chatId, FakeScrapperClient.RegisterCall::chatId);
+                .hasSize(1)
+                .first()
+                .returns(chatId, FakeScrapperClient.RegisterCall::chatId);
 
         assertThat(fakeScrapperClient.getAddCalls()).hasSize(1);
         var addCall = fakeScrapperClient.getAddCalls().getFirst();
@@ -52,11 +51,7 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(request.tags()).containsExactly("работа", "баг");
         assertThat(request.filters()).isEmpty();
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_TRACK_URL,
-            MSG_ENTER_TAGS,
-            MSG_LINK_ADDED
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_TRACK_URL, MSG_ENTER_TAGS, MSG_LINK_ADDED);
     }
 
     @Test
@@ -72,10 +67,7 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).isEmpty();
         assertThat(fakeScrapperClient.getAddCalls()).isEmpty();
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_TRACK_URL,
-            MSG_INVALID_URL
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_TRACK_URL, MSG_INVALID_URL);
     }
 
     @Test
@@ -96,11 +88,7 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).hasSize(1);
         assertThat(fakeScrapperClient.getAddCalls()).hasSize(1);
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_TRACK_URL,
-            MSG_ENTER_TAGS,
-            MSG_LINK_ALREADY_TRACKED
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_TRACK_URL, MSG_ENTER_TAGS, MSG_LINK_ALREADY_TRACKED);
     }
 
     @Test
@@ -118,10 +106,7 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).isEmpty();
         assertThat(fakeScrapperClient.getAddCalls()).isEmpty();
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_TRACK_URL,
-            MSG_CANCELLED
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_TRACK_URL, MSG_CANCELLED);
     }
 
     @Test
@@ -129,8 +114,7 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         long chatId = 104;
 
         fakeScrapperClient.givenGetLinksResponse(
-            new backend.academy.linktracker.bot.dto.scrapper.ListLinksResponse(List.of(), 0)
-        );
+                new backend.academy.linktracker.bot.dto.scrapper.ListLinksResponse(List.of(), 0));
 
         List<Update> updates = telegramUpdates(chatId, "/track", "/list");
 
@@ -144,9 +128,6 @@ class BotCommandServiceTrackFlowTest extends BotCommandServiceTestBase {
         assertThat(fakeScrapperClient.getRegisterCalls()).hasSize(1);
         assertThat(fakeScrapperClient.getGetLinksCalls()).hasSize(1);
 
-        assertThat(sentTelegramTexts()).containsExactly(
-            MSG_ENTER_TRACK_URL,
-            MSG_NO_LINKS
-        );
+        assertThat(sentTelegramTexts()).containsExactly(MSG_ENTER_TRACK_URL, MSG_NO_LINKS);
     }
 }

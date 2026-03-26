@@ -13,9 +13,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
 import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
+import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.GetUpdates;
@@ -64,8 +64,8 @@ abstract class BotCommandServiceTestBase {
         wireMockServer.resetAll();
 
         telegramBot = new TelegramBot.Builder(TELEGRAM_TOKEN)
-            .apiUrl(wireMockServer.baseUrl() + "/bot")
-            .build();
+                .apiUrl(wireMockServer.baseUrl() + "/bot")
+                .build();
 
         fakeScrapperClient = new FakeScrapperClient();
         stateMachineService = new StateMachineService();
@@ -121,23 +121,19 @@ abstract class BotCommandServiceTestBase {
 
     protected ScrapperClientException scrapperError(int statusCode, String message) {
         return new ScrapperClientException(
-            message,
-            statusCode,
-            new ApiErrorResponse("error", String.valueOf(statusCode), "TestException", message, List.of()),
-            null,
-            null
-        );
+                message,
+                statusCode,
+                new ApiErrorResponse("error", String.valueOf(statusCode), "TestException", message, List.of()),
+                null,
+                null);
     }
 
     private void stubTelegramSendMessageOk() {
-        wireMockServer.stubFor(
-            post(SEND_MESSAGE_URL)
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(post(SEND_MESSAGE_URL)
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody(
-                            """
+                        .withBody("""
                             {
                               "ok": true,
                               "result": {
@@ -147,24 +143,17 @@ abstract class BotCommandServiceTestBase {
                                 "text": "ok"
                               }
                             }
-                            """
-                        )
-                )
-        );
+                            """)));
     }
 
     private void stubTelegramGetUpdates(long chatId, String... texts) {
         String body = telegramGetUpdatesBody(chatId, texts);
 
-        wireMockServer.stubFor(
-            post(GET_UPDATES_URL)
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(post(GET_UPDATES_URL)
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody(body)
-                )
-        );
+                        .withBody(body)));
     }
 
     private String telegramGetUpdatesBody(long chatId, String... texts) {
@@ -183,13 +172,20 @@ abstract class BotCommandServiceTestBase {
             int messageId = 1 + i;
 
             builder.append("{")
-                .append("\"update_id\":").append(updateId).append(',')
-                .append("\"message\":{")
-                .append("\"message_id\":").append(messageId).append(',')
-                .append("\"date\":0,")
-                .append("\"chat\":{\"id\":").append(chatId).append(",\"type\":\"private\"},")
-                .append("\"text\":").append(textJson)
-                .append("}}");
+                    .append("\"update_id\":")
+                    .append(updateId)
+                    .append(',')
+                    .append("\"message\":{")
+                    .append("\"message_id\":")
+                    .append(messageId)
+                    .append(',')
+                    .append("\"date\":0,")
+                    .append("\"chat\":{\"id\":")
+                    .append(chatId)
+                    .append(",\"type\":\"private\"},")
+                    .append("\"text\":")
+                    .append(textJson)
+                    .append("}}");
 
             if (i < texts.length - 1) {
                 builder.append(',');

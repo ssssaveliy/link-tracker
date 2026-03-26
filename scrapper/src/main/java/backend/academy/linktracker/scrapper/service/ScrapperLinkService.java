@@ -33,11 +33,10 @@ public class ScrapperLinkService {
     private final LinkUpdateChecker linkUpdateChecker;
 
     public ScrapperLinkService(
-        ChatRepository chatRepository,
-        ScrapperLinkRepository scrapperLinkRepository,
-        LinkParser linkParser,
-        LinkUpdateChecker linkUpdateChecker
-    ) {
+            ChatRepository chatRepository,
+            ScrapperLinkRepository scrapperLinkRepository,
+            LinkParser linkParser,
+            LinkUpdateChecker linkUpdateChecker) {
         this.chatRepository = chatRepository;
         this.scrapperLinkRepository = scrapperLinkRepository;
         this.linkParser = linkParser;
@@ -86,18 +85,18 @@ public class ScrapperLinkService {
 
         scrapperLinkRepository.add(chatId, link);
 
-        ScrapperLink stored = scrapperLinkRepository.findByUrl(chatId, url)
-            .orElseThrow(() -> new IllegalStateException("Link must exist after add"));
+        ScrapperLink stored = scrapperLinkRepository
+                .findByUrl(chatId, url)
+                .orElseThrow(() -> new IllegalStateException("Link must exist after add"));
 
         log.info(
-            "event=link_added chatId={} linkId={} url={} tagsCount={} filtersCount={} lastUpdated={}",
-            chatId,
-            stored.getId(),
-            stored.getUrl(),
-            stored.getTags() == null ? 0 : stored.getTags().size(),
-            stored.getFilters() == null ? 0 : stored.getFilters().size(),
-            initialUpdated
-        );
+                "event=link_added chatId={} linkId={} url={} tagsCount={} filtersCount={} lastUpdated={}",
+                chatId,
+                stored.getId(),
+                stored.getUrl(),
+                stored.getTags() == null ? 0 : stored.getTags().size(),
+                stored.getFilters() == null ? 0 : stored.getFilters().size(),
+                initialUpdated);
 
         return mapToLinkResponse(stored);
     }
@@ -106,8 +105,8 @@ public class ScrapperLinkService {
     public LinkResponse removeLink(long chatId, String url) {
         requireChatExists(chatId);
 
-        ScrapperLink found = scrapperLinkRepository.findByUrl(chatId, url)
-            .orElseThrow(() -> new NotFoundException(LINK_NOT_FOUND));
+        ScrapperLink found =
+                scrapperLinkRepository.findByUrl(chatId, url).orElseThrow(() -> new NotFoundException(LINK_NOT_FOUND));
 
         boolean removed = scrapperLinkRepository.remove(chatId, url);
         if (!removed) {
@@ -125,11 +124,6 @@ public class ScrapperLinkService {
     }
 
     private LinkResponse mapToLinkResponse(ScrapperLink link) {
-        return new LinkResponse(
-            link.getId(),
-            link.getUrl(),
-            link.getTags(),
-            link.getFilters()
-        );
+        return new LinkResponse(link.getId(), link.getUrl(), link.getTags(), link.getFilters());
     }
 }

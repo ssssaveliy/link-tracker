@@ -21,5 +21,4 @@ public class StorageProperties {
     private int pageSize = 100;
 
     public StorageProperties() {}
-
 }

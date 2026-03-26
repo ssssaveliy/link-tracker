@@ -2,10 +2,4 @@ package backend.academy.linktracker.bot.dto.scrapper;
 
 import java.util.List;
 
-public record LinkResponse(
-    Long id,
-    String url,
-    List<String> tags,
-    List<String> filters
-) {
-}
+public record LinkResponse(Long id, String url, List<String> tags, List<String> filters) {}

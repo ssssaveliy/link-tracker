@@ -19,5 +19,4 @@ public class UserTrackSession {
         this.state = state;
         this.pendingUrl = pendingUrl;
     }
-
 }

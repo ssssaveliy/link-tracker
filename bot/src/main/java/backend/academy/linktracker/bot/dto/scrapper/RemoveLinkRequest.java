@@ -1,6 +1,3 @@
 package backend.academy.linktracker.bot.dto.scrapper;
 
-public record RemoveLinkRequest(
-    String link
-) {
-}
+public record RemoveLinkRequest(String link) {}

@@ -33,9 +33,8 @@ public class BotCommandService {
     private static final String COMMAND_CANCEL = "/cancel";
 
     private static final String MESSAGE_WELCOME =
-        "Добро пожаловать! Используйте /help, чтобы посмотреть доступные команды.";
-    private static final String MESSAGE_HELP =
-        """
+            "Добро пожаловать! Используйте /help, чтобы посмотреть доступные команды.";
+    private static final String MESSAGE_HELP = """
             /track - начать отслеживание ссылки
             /untrack - прекратить отслеживание ссылки
             /list - показать отслеживаемые ссылки
@@ -53,9 +52,8 @@ public class BotCommandService {
     private static final String MESSAGE_NO_LINKS = "Список отслеживаемых ссылок пуст";
     private static final String MESSAGE_CANCELLED = "Операция отменена";
     private static final String MESSAGE_UNKNOWN_COMMAND =
-        "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список команд.";
-    private static final String MESSAGE_SCRAPPER_UNAVAILABLE =
-        "Сервис Scrapper недоступен. Попробуйте позже.";
+            "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список команд.";
+    private static final String MESSAGE_SCRAPPER_UNAVAILABLE = "Сервис Scrapper недоступен. Попробуйте позже.";
 
     private static final List<String> EMPTY_FILTERS = Collections.emptyList();
 
@@ -95,7 +93,11 @@ public class BotCommandService {
             BotState previousState = stateMachineService.getState(chatId);
             if (previousState != BotState.NONE) {
                 stateMachineService.clear(chatId);
-                log.info("dialog_cancelled_by_new_command chatId={} previousState={} newCommand={}", chatId, previousState, command);
+                log.info(
+                        "dialog_cancelled_by_new_command chatId={} previousState={} newCommand={}",
+                        chatId,
+                        previousState,
+                        command);
             }
 
             handleCommand(telegramBot, chatId, text);
@@ -133,15 +135,13 @@ public class BotCommandService {
             scrapperClient.registerChat(chatId);
         } catch (ScrapperClientException exception) {
             log.warn(
-                "scrapper_register_chat_failed chatId={} statusCode={} error={}",
-                chatId,
-                exception.getStatusCode(),
-                exception.getMessage(),
-                exception
-            );
+                    "scrapper_register_chat_failed chatId={} statusCode={}",
+                    chatId,
+                    exception.getStatusCode(),
+                    exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
         } catch (Exception exception) {
-            log.warn("scrapper_register_chat_failed chatId={} error={}", chatId, exception.getMessage(), exception);
+            log.warn("scrapper_register_chat_failed chatId={}", chatId, exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
         }
 
@@ -157,17 +157,11 @@ public class BotCommandService {
         try {
             response = scrapperClient.getLinks(chatId);
         } catch (ScrapperClientException exception) {
-            log.warn(
-                "scrapper_get_links_failed chatId={} statusCode={} error={}",
-                chatId,
-                exception.getStatusCode(),
-                exception.getMessage(),
-                exception
-            );
+            log.warn("scrapper_get_links_failed chatId={} statusCode={}", chatId, exception.getStatusCode(), exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
             return;
         } catch (Exception exception) {
-            log.warn("scrapper_get_links_failed chatId={} error={}", chatId, exception.getMessage(), exception);
+            log.warn("scrapper_get_links_failed chatId={}", chatId, exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
             return;
         }
@@ -234,18 +228,11 @@ public class BotCommandService {
                 log.info("link_already_tracked chatId={} url={}", chatId, url);
             } else {
                 sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
-                log.warn(
-                    "scrapper_add_link_failed chatId={} url={} statusCode={} error={}",
-                    chatId,
-                    url,
-                    statusCode,
-                    exception.getMessage(),
-                    exception
-                );
+                log.warn("scrapper_add_link_failed chatId={} url={} statusCode={}", chatId, url, statusCode, exception);
             }
         } catch (Exception exception) {
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
-            log.warn("scrapper_add_link_failed chatId={} url={} error={}", chatId, url, exception.getMessage(), exception);
+            log.warn("scrapper_add_link_failed chatId={} url={}", chatId, url, exception);
         } finally {
             stateMachineService.clear(chatId);
         }
@@ -277,17 +264,15 @@ public class BotCommandService {
             } else {
                 sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
                 log.warn(
-                    "scrapper_remove_link_failed chatId={} url={} statusCode={} error={}",
-                    chatId,
-                    url,
-                    statusCode,
-                    exception.getMessage(),
-                    exception
-                );
+                        "scrapper_remove_link_failed chatId={} url={} statusCode={}",
+                        chatId,
+                        url,
+                        statusCode,
+                        exception);
             }
         } catch (Exception exception) {
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
-            log.warn("scrapper_remove_link_failed chatId={} url={} error={}", chatId, url, exception.getMessage(), exception);
+            log.warn("scrapper_remove_link_failed chatId={} url={}", chatId, url, exception);
         } finally {
             stateMachineService.clear(chatId);
         }
@@ -304,16 +289,14 @@ public class BotCommandService {
             return false;
         } catch (ScrapperClientException exception) {
             log.warn(
-                "scrapper_register_chat_failed chatId={} statusCode={} error={}",
-                chatId,
-                exception.getStatusCode(),
-                exception.getMessage(),
-                exception
-            );
+                    "scrapper_register_chat_failed chatId={} statusCode={}",
+                    chatId,
+                    exception.getStatusCode(),
+                    exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
             return true;
         } catch (Exception exception) {
-            log.warn("scrapper_register_chat_failed chatId={} error={}", chatId, exception.getMessage(), exception);
+            log.warn("scrapper_register_chat_failed chatId={}", chatId, exception);
             sendMessage(telegramBot, chatId, MESSAGE_SCRAPPER_UNAVAILABLE);
             return true;
         }

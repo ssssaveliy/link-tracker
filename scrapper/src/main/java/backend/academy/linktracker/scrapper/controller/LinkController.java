@@ -31,17 +31,14 @@ public class LinkController {
 
     @PostMapping
     public ResponseEntity<LinkResponse> addLink(
-        @RequestHeader(name = TG_CHAT_HEADER) @Positive long chatId,
-        @Valid @RequestBody AddLinkRequest request
-    ) {
+            @RequestHeader(name = TG_CHAT_HEADER) @Positive long chatId, @Valid @RequestBody AddLinkRequest request) {
         return ResponseEntity.ok(scrapperLinkService.addLink(chatId, request));
     }
 
     @DeleteMapping
     public ResponseEntity<LinkResponse> removeLink(
-        @RequestHeader(name = TG_CHAT_HEADER) @Positive long chatId,
-        @Valid @RequestBody RemoveLinkRequest request
-    ) {
+            @RequestHeader(name = TG_CHAT_HEADER) @Positive long chatId,
+            @Valid @RequestBody RemoveLinkRequest request) {
         return ResponseEntity.ok(scrapperLinkService.removeLink(chatId, request.getLink()));
     }
 }

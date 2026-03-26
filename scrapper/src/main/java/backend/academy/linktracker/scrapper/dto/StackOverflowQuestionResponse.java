@@ -1,12 +1,12 @@
 package backend.academy.linktracker.scrapper.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 public class StackOverflowQuestionResponse {
@@ -42,8 +42,6 @@ public class StackOverflowQuestionResponse {
         @JsonProperty("last_activity_date")
         private long lastActivityDate;
 
-        public Item() {
-        }
-
+        public Item() {}
     }
 }

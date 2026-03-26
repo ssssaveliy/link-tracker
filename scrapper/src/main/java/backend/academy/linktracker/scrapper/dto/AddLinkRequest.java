@@ -2,10 +2,9 @@ package backend.academy.linktracker.scrapper.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 public class AddLinkRequest {
@@ -19,21 +18,21 @@ public class AddLinkRequest {
     private List<@NotBlank(message = "filter must not be blank") String> filters;
 
     public AddLinkRequest() {
-        this.tags = new ArrayList<>();
-        this.filters = new ArrayList<>();
+        this.tags = DtoLists.copyOrEmpty(null);
+        this.filters = DtoLists.copyOrEmpty(null);
     }
 
     public AddLinkRequest(String link, List<String> tags, List<String> filters) {
         this.link = link;
-        this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
-        this.filters = filters == null ? new ArrayList<>() : new ArrayList<>(filters);
+        this.tags = DtoLists.copyOrEmpty(tags);
+        this.filters = DtoLists.copyOrEmpty(filters);
     }
 
     public void setTags(List<String> tags) {
-        this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
+        this.tags = DtoLists.copyOrEmpty(tags);
     }
 
     public void setFilters(List<String> filters) {
-        this.filters = filters == null ? new ArrayList<>() : new ArrayList<>(filters);
+        this.filters = DtoLists.copyOrEmpty(filters);
     }
 }

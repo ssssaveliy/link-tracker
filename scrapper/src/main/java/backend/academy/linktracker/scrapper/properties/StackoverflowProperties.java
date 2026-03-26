@@ -12,7 +12,5 @@ public class StackoverflowProperties {
     private String key;
     private String accessToken;
 
-    public StackoverflowProperties() {
-    }
-
+    public StackoverflowProperties() {}
 }

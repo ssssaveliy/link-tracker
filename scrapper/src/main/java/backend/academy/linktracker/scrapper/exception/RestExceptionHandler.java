@@ -32,19 +32,17 @@ public class RestExceptionHandler {
         HttpStatus status = exception.getStatus();
 
         ApiErrorResponse body = new ApiErrorResponse(
-            exception.getDescription(),
-            String.valueOf(status.value()),
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            toStacktrace(exception)
-        );
+                exception.getDescription(),
+                String.valueOf(status.value()),
+                exception.getClass().getSimpleName(),
+                exception.getMessage(),
+                toStacktrace(exception));
 
         log.info(
-            "event=rest_error statusCode={} exception={} message={}",
-            status.value(),
-            exception.getClass().getSimpleName(),
-            exception.getMessage()
-        );
+                "event=rest_error statusCode={} exception={} message={}",
+                status.value(),
+                exception.getClass().getSimpleName(),
+                exception.getMessage());
 
         return ResponseEntity.status(status).body(body);
     }
@@ -59,32 +57,33 @@ public class RestExceptionHandler {
         String message = details.isEmpty() ? exception.getMessage() : String.join("; ", details);
 
         ApiErrorResponse body = new ApiErrorResponse(
-            DESCRIPTION_BAD_REQUEST,
-            String.valueOf(HttpStatus.BAD_REQUEST.value()),
-            exception.getClass().getSimpleName(),
-            message,
-            toStacktrace(exception)
-        );
+                DESCRIPTION_BAD_REQUEST,
+                String.valueOf(HttpStatus.BAD_REQUEST.value()),
+                exception.getClass().getSimpleName(),
+                message,
+                toStacktrace(exception));
 
         log.info("event=rest_bad_request_validation message={}", message);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    @ExceptionHandler({ConstraintViolationException.class, MissingRequestHeaderException.class, HttpMessageNotReadableException.class})
+    @ExceptionHandler({
+        ConstraintViolationException.class,
+        MissingRequestHeaderException.class,
+        HttpMessageNotReadableException.class
+    })
     public ResponseEntity<ApiErrorResponse> handleBadRequest(Exception exception) {
         ApiErrorResponse body = new ApiErrorResponse(
-            DESCRIPTION_BAD_REQUEST,
-            String.valueOf(HttpStatus.BAD_REQUEST.value()),
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            toStacktrace(exception)
-        );
+                DESCRIPTION_BAD_REQUEST,
+                String.valueOf(HttpStatus.BAD_REQUEST.value()),
+                exception.getClass().getSimpleName(),
+                exception.getMessage(),
+                toStacktrace(exception));
 
         log.info(
-            "event=rest_bad_request exception={} message={}",
-            exception.getClass().getSimpleName(),
-            exception.getMessage()
-        );
+                "event=rest_bad_request exception={} message={}",
+                exception.getClass().getSimpleName(),
+                exception.getMessage());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
@@ -92,33 +91,31 @@ public class RestExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
         ApiErrorResponse body = new ApiErrorResponse(
-            DESCRIPTION_CONFLICT,
-            String.valueOf(HttpStatus.CONFLICT.value()),
-            exception.getClass().getSimpleName(),
-            exception.getMostSpecificCause() == null ? exception.getMessage() : exception.getMostSpecificCause().getMessage(),
-            toStacktrace(exception)
-        );
+                DESCRIPTION_CONFLICT,
+                String.valueOf(HttpStatus.CONFLICT.value()),
+                exception.getClass().getSimpleName(),
+                exception.getMostSpecificCause() == null
+                        ? exception.getMessage()
+                        : exception.getMostSpecificCause().getMessage(),
+                toStacktrace(exception));
 
-        log.info("event=rest_conflict exception={} message={}", exception.getClass().getSimpleName(), exception.getMessage());
+        log.info(
+                "event=rest_conflict exception={} message={}",
+                exception.getClass().getSimpleName(),
+                exception.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception exception) {
         ApiErrorResponse body = new ApiErrorResponse(
-            DESCRIPTION_INTERNAL_ERROR,
-            String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()),
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            toStacktrace(exception)
-        );
+                DESCRIPTION_INTERNAL_ERROR,
+                String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()),
+                exception.getClass().getSimpleName(),
+                exception.getMessage(),
+                toStacktrace(exception));
 
-        log.warn(
-            "event=rest_internal_error exception={} message={}",
-            exception.getClass().getSimpleName(),
-            exception.getMessage(),
-            exception
-        );
+        log.warn("event=rest_internal_error exception={}", exception.getClass().getSimpleName(), exception);
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }

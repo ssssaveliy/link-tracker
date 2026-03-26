@@ -7,9 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.Instant;
 
 @Setter
 @Getter
@@ -27,8 +27,7 @@ public class TagEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public TagEntity() {
-    }
+    public TagEntity() {}
 
     public TagEntity(String name) {
         this.name = name;
@@ -40,5 +39,4 @@ public class TagEntity {
             createdAt = Instant.now();
         }
     }
-
 }

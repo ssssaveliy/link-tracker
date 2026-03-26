@@ -7,9 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.Instant;
 
 @Setter
 @Getter
@@ -30,8 +30,7 @@ public class LinkEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public LinkEntity() {
-    }
+    public LinkEntity() {}
 
     public LinkEntity(String url, Instant lastUpdated) {
         this.url = url;
@@ -44,5 +43,4 @@ public class LinkEntity {
             createdAt = Instant.now();
         }
     }
-
 }

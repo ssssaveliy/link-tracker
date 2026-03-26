@@ -11,11 +11,9 @@ public class TagRenameRequest {
     @NotBlank(message = "Новое название тега не должно быть пустым")
     private String newName;
 
-    public TagRenameRequest() {
-    }
+    public TagRenameRequest() {}
 
     public TagRenameRequest(String newName) {
         this.newName = newName;
     }
-
 }

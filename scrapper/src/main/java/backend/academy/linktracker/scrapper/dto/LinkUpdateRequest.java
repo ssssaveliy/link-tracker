@@ -1,19 +1,22 @@
 package backend.academy.linktracker.scrapper.dto;
 
-import lombok.Getter;
-import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 public class LinkUpdateRequest {
 
     @Setter
     private long id;
+
     @Setter
     private String url;
+
     @Setter
     private String description;
+
     private List<Long> tgChatIds;
 
     public LinkUpdateRequest() {

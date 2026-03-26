@@ -1,12 +1,12 @@
 package backend.academy.linktracker.bot.dto;
 
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.List;
 
 @Setter
 @Getter
@@ -32,5 +32,4 @@ public class LinkUpdate {
         this.description = description;
         this.tgChatIds = tgChatIds;
     }
-
 }

@@ -73,18 +73,14 @@ public class SqlTagRepository implements TagRepository {
 
     @Override
     public boolean rename(String oldTagName, String newTagName) {
-        return jdbcTemplate.update(
-            RENAME_TAG_SQL,
-            Map.of(OLD_TAG_NAME, oldTagName, NEW_TAG_NAME, newTagName)
-        ) > 0;
+        return jdbcTemplate.update(RENAME_TAG_SQL, Map.of(OLD_TAG_NAME, oldTagName, NEW_TAG_NAME, newTagName)) > 0;
     }
 
     @Override
     public List<String> findAll(int limit, int offset) {
         return jdbcTemplate.query(
-            FIND_TAGS_SQL,
-            Map.of(LIMIT, limit, OFFSET, offset),
-            (resultSet, rowNum) -> resultSet.getString("name")
-        );
+                FIND_TAGS_SQL,
+                Map.of(LIMIT, limit, OFFSET, offset),
+                (resultSet, rowNum) -> resultSet.getString("name"));
     }
 }

@@ -8,8 +8,7 @@ import java.util.Set;
 
 public final class CollectionNormalizer {
 
-    private CollectionNormalizer() {
-    }
+    private CollectionNormalizer() {}
 
     public static List<String> normalizeStrings(List<String> values) {
         if (values == null || values.isEmpty()) {

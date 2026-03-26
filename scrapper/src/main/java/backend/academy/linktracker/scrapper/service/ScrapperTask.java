@@ -28,11 +28,10 @@ public class ScrapperTask {
     private final StorageProperties storageProperties;
 
     public ScrapperTask(
-        ScrapperLinkRepository scrapperLinkRepository,
-        LinkUpdateChecker linkUpdateChecker,
-        BotClient botClient,
-        StorageProperties storageProperties
-    ) {
+            ScrapperLinkRepository scrapperLinkRepository,
+            LinkUpdateChecker linkUpdateChecker,
+            BotClient botClient,
+            StorageProperties storageProperties) {
         this.scrapperLinkRepository = scrapperLinkRepository;
         this.linkUpdateChecker = linkUpdateChecker;
         this.botClient = botClient;
@@ -54,7 +53,10 @@ public class ScrapperTask {
             log.info("event=scheduler_tick pageSize={} offset={} totalLinksOnPage={}", pageSize, offset, links.size());
 
             for (ScrapperLink link : links) {
-                if (link == null || link.getId() <= 0 || link.getUrl() == null || link.getUrl().isBlank()) {
+                if (link == null
+                        || link.getId() <= 0
+                        || link.getUrl() == null
+                        || link.getUrl().isBlank()) {
                     continue;
                 }
 
@@ -66,12 +68,10 @@ public class ScrapperTask {
                     checkSingleLink(link);
                 } catch (Exception exception) {
                     log.warn(
-                        "event=scheduler_link_check_failed linkId={} url={} message={}",
-                        link.getId(),
-                        link.getUrl(),
-                        exception.getMessage(),
-                        exception
-                    );
+                            "event=scheduler_link_check_failed linkId={} url={}",
+                            link.getId(),
+                            link.getUrl(),
+                            exception);
                 }
             }
 
@@ -89,18 +89,17 @@ public class ScrapperTask {
             return;
         }
 
-        Instant remoteUpdated = remoteUpdatedOpt.get();
+        Instant remoteUpdated = remoteUpdatedOpt.orElseThrow();
         Instant storedUpdated = link.getLastUpdated();
 
         if (storedUpdated == null) {
             boolean updated = scrapperLinkRepository.updateLastUpdated(link.getId(), remoteUpdated);
             log.info(
-                "event=scheduler_baseline_set linkId={} url={} baseline={} updated={}",
-                link.getId(),
-                link.getUrl(),
-                remoteUpdated,
-                updated
-            );
+                    "event=scheduler_baseline_set linkId={} url={} baseline={} updated={}",
+                    link.getId(),
+                    link.getUrl(),
+                    remoteUpdated,
+                    updated);
             return;
         }
 
@@ -113,41 +112,33 @@ public class ScrapperTask {
             return;
         }
 
-        LinkUpdateRequest request = new LinkUpdateRequest(
-            link.getId(),
-            link.getUrl(),
-            DEFAULT_DESCRIPTION,
-            chatIds
-        );
+        LinkUpdateRequest request = new LinkUpdateRequest(link.getId(), link.getUrl(), DEFAULT_DESCRIPTION, chatIds);
 
         boolean sent = botClient.sendUpdate(request);
         if (!sent) {
             log.warn(
-                "event=bot_update_not_sent linkId={} url={} tgChatIdsCount={}",
-                link.getId(),
-                link.getUrl(),
-                chatIds.size()
-            );
+                    "event=bot_update_not_sent linkId={} url={} tgChatIdsCount={}",
+                    link.getId(),
+                    link.getUrl(),
+                    chatIds.size());
             return;
         }
 
         boolean updated = scrapperLinkRepository.updateLastUpdated(link.getId(), remoteUpdated);
         if (!updated) {
             log.warn(
-                "event=last_updated_update_failed linkId={} url={} remoteUpdated={}",
-                link.getId(),
-                link.getUrl(),
-                remoteUpdated
-            );
+                    "event=last_updated_update_failed linkId={} url={} remoteUpdated={}",
+                    link.getId(),
+                    link.getUrl(),
+                    remoteUpdated);
             return;
         }
 
         log.info(
-            "event=link_updated_notified linkId={} url={} tgChatIdsCount={} remoteUpdated={}",
-            link.getId(),
-            link.getUrl(),
-            chatIds.size(),
-            remoteUpdated
-        );
+                "event=link_updated_notified linkId={} url={} tgChatIdsCount={} remoteUpdated={}",
+                link.getId(),
+                link.getUrl(),
+                chatIds.size(),
+                remoteUpdated);
     }
 }

@@ -13,11 +13,9 @@ public class RemoveLinkRequest {
     @Pattern(regexp = "^https?://.+", message = "link must start with http:// or https://")
     private String link;
 
-    public RemoveLinkRequest() {
-    }
+    public RemoveLinkRequest() {}
 
     public RemoveLinkRequest(String link) {
         this.link = link;
     }
-
 }

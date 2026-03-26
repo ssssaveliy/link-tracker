@@ -40,7 +40,7 @@ public class UpdateController {
                 telegramBot.execute(new SendMessage(chatId, message));
                 log.info("update_delivered chatId={} url={}", chatId, update.getUrl());
             } catch (Exception exception) {
-                log.warn("update_delivery_failed chatId={} url={} error={}", chatId, update.getUrl(), exception.getMessage(), exception);
+                log.warn("update_delivery_failed chatId={} url={}", chatId, update.getUrl(), exception);
             }
         }
 

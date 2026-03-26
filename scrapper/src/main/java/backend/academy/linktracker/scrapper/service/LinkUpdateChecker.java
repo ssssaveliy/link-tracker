@@ -17,7 +17,8 @@ public class LinkUpdateChecker {
     private final GitHubClient gitHubClient;
     private final StackOverflowClient stackOverflowClient;
 
-    public LinkUpdateChecker(LinkParser linkParser, GitHubClient gitHubClient, StackOverflowClient stackOverflowClient) {
+    public LinkUpdateChecker(
+            LinkParser linkParser, GitHubClient gitHubClient, StackOverflowClient stackOverflowClient) {
         this.linkParser = linkParser;
         this.gitHubClient = gitHubClient;
         this.stackOverflowClient = stackOverflowClient;

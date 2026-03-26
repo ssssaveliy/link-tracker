@@ -38,9 +38,8 @@ class StackOverflowClientTest {
     void setUp() {
         wireMockServer.resetAll();
 
-        RestClient restClient = RestClient.builder()
-            .baseUrl(wireMockServer.baseUrl())
-            .build();
+        RestClient restClient =
+                RestClient.builder().baseUrl(wireMockServer.baseUrl()).build();
 
         StackoverflowProperties properties = new StackoverflowProperties();
         properties.setKey("");
@@ -51,10 +50,8 @@ class StackOverflowClientTest {
 
     @Test
     void fetchQuestionLastActivity_http500_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/questions/123?site=stackoverflow"))
-                .willReturn(aResponse().withStatus(500).withBody("server error"))
-        );
+        wireMockServer.stubFor(get(urlEqualTo("/questions/123?site=stackoverflow"))
+                .willReturn(aResponse().withStatus(500).withBody("server error")));
 
         var result = stackOverflowClient.fetchQuestionLastActivity(123);
 
@@ -63,10 +60,11 @@ class StackOverflowClientTest {
 
     @Test
     void fetchQuestionLastActivity_invalidJson_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/questions/123?site=stackoverflow"))
-                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("not-json"))
-        );
+        wireMockServer.stubFor(get(urlEqualTo("/questions/123?site=stackoverflow"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("not-json")));
 
         var result = stackOverflowClient.fetchQuestionLastActivity(123);
 
@@ -75,15 +73,11 @@ class StackOverflowClientTest {
 
     @Test
     void fetchQuestionLastActivity_validResponse_returnsInstant() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/questions/123?site=stackoverflow"))
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(get(urlEqualTo("/questions/123?site=stackoverflow"))
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{\"items\":[{\"last_activity_date\":1577923200}]}")
-                )
-        );
+                        .withBody("{\"items\":[{\"last_activity_date\":1577923200}]}")));
 
         var result = stackOverflowClient.fetchQuestionLastActivity(123);
 
@@ -92,15 +86,11 @@ class StackOverflowClientTest {
 
     @Test
     void fetchQuestionLastActivity_missingItems_returnsEmpty() {
-        wireMockServer.stubFor(
-            get(urlEqualTo("/questions/123?site=stackoverflow"))
-                .willReturn(
-                    aResponse()
+        wireMockServer.stubFor(get(urlEqualTo("/questions/123?site=stackoverflow"))
+                .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{}")
-                )
-        );
+                        .withBody("{}")));
 
         var result = stackOverflowClient.fetchQuestionLastActivity(123);
 

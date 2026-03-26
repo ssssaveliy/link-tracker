@@ -14,5 +14,4 @@ public class ScrapperApiException extends RuntimeException {
         this.status = status;
         this.description = description;
     }
-
 }

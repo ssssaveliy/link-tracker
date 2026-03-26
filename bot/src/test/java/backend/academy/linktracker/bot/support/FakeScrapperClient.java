@@ -11,8 +11,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class FakeScrapperClient implements ScrapperClient {
 
     public record RegisterCall(long chatId) {}
+
     public record AddCall(long chatId, AddLinkRequest request) {}
+
     public record RemoveCall(long chatId, RemoveLinkRequest request) {}
+
     public record GetLinksCall(long chatId) {}
 
     private final CopyOnWriteArrayList<RegisterCall> registerCalls = new CopyOnWriteArrayList<>();
