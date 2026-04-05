@@ -6,42 +6,41 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
 public class StackOverflowQuestionResponse {
 
     @JsonProperty("items")
-    private List<Item> items;
+    private List<StackOverflowQuestionItemResponse> items;
 
     public StackOverflowQuestionResponse() {
         this.items = new ArrayList<>();
     }
 
-    public void setItems(List<Item> items) {
+    public void setItems(List<StackOverflowQuestionItemResponse> items) {
         this.items = items == null ? new ArrayList<>() : new ArrayList<>(items);
     }
 
     public Optional<Instant> extractLastActivityInstant() {
-        if (items == null || items.isEmpty() || items.getFirst() == null) {
+        if (items.isEmpty()) {
             return Optional.empty();
         }
 
-        long epochSeconds = items.getFirst().getLastActivityDate();
-        if (epochSeconds <= 0) {
-            return Optional.empty();
-        }
-
-        return Optional.of(Instant.ofEpochSecond(epochSeconds));
+        return items.stream()
+                .map(StackOverflowQuestionItemResponse::getLastActivityDate)
+                .filter(value -> value > 0)
+                .map(Instant::ofEpochSecond)
+                .max(Instant::compareTo);
     }
 
-    @Setter
-    @Getter
-    public static class Item {
+    public Optional<String> extractTitle() {
+        if (items.isEmpty()) {
+            return Optional.empty();
+        }
 
-        @JsonProperty("last_activity_date")
-        private long lastActivityDate;
-
-        public Item() {}
+        return items.stream()
+                .map(StackOverflowQuestionItemResponse::getTitle)
+                .filter(title -> title != null && !title.isBlank())
+                .findFirst();
     }
 }

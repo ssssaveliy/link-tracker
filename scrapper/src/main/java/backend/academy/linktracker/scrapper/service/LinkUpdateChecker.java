@@ -1,8 +1,11 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.client.GitHubClient;
-import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import backend.academy.linktracker.scrapper.model.TrackedResourceUpdate;
+import backend.academy.linktracker.scrapper.service.update.LinkUpdateProvider;
 import java.time.Instant;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,36 +17,44 @@ public class LinkUpdateChecker {
     private static final Logger log = LoggerFactory.getLogger(LinkUpdateChecker.class);
 
     private final LinkParser linkParser;
-    private final GitHubClient gitHubClient;
-    private final StackOverflowClient stackOverflowClient;
+    private final Map<LinkType, LinkUpdateProvider> providers;
 
-    public LinkUpdateChecker(
-            LinkParser linkParser, GitHubClient gitHubClient, StackOverflowClient stackOverflowClient) {
+    public LinkUpdateChecker(LinkParser linkParser, List<LinkUpdateProvider> providers) {
         this.linkParser = linkParser;
-        this.gitHubClient = gitHubClient;
-        this.stackOverflowClient = stackOverflowClient;
+        this.providers = new EnumMap<>(LinkType.class);
+
+        for (LinkUpdateProvider provider : providers) {
+            this.providers.put(provider.getSupportedType(), provider);
+        }
     }
 
     public Optional<Instant> fetchLastUpdated(String url) {
-        ParsedLink parsedLink;
-        try {
-            parsedLink = linkParser.parseSupported(url);
-        } catch (Exception exception) {
-            log.warn("event=link_parse_failed url={} message={}", url, exception.getMessage());
-            return Optional.empty();
-        }
-
+        ParsedLink parsedLink = linkParser.parseSupported(url);
         return fetchLastUpdated(parsedLink);
     }
 
     public Optional<Instant> fetchLastUpdated(ParsedLink parsedLink) {
-        if (parsedLink == null) {
+        LinkUpdateProvider provider = providers.get(parsedLink.type());
+        if (provider == null) {
+            log.debug("event=link_provider_not_found type={}", parsedLink.type());
             return Optional.empty();
         }
 
-        return switch (parsedLink.type()) {
-            case GITHUB -> gitHubClient.fetchRepositoryLastUpdated(parsedLink.owner(), parsedLink.repo());
-            case STACKOVERFLOW -> stackOverflowClient.fetchQuestionLastActivity(parsedLink.questionId());
-        };
+        return provider.fetchLastTrackedUpdate(parsedLink);
+    }
+
+    public List<TrackedResourceUpdate> fetchUpdates(String url, Instant since) {
+        ParsedLink parsedLink = linkParser.parseSupported(url);
+        return fetchUpdates(parsedLink, since);
+    }
+
+    public List<TrackedResourceUpdate> fetchUpdates(ParsedLink parsedLink, Instant since) {
+        LinkUpdateProvider provider = providers.get(parsedLink.type());
+        if (provider == null) {
+            log.debug("event=link_provider_not_found type={}", parsedLink.type());
+            return List.of();
+        }
+
+        return provider.fetchUpdates(parsedLink, since);
     }
 }

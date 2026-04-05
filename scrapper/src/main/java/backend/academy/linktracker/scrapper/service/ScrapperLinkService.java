@@ -67,7 +67,6 @@ public class ScrapperLinkService {
         }
 
         String url = request.getLink();
-
         ParsedLink parsedLink = linkParser.parseSupported(url);
 
         if (scrapperLinkRepository.exists(chatId, url)) {

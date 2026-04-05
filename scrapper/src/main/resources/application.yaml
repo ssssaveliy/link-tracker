@@ -22,6 +22,9 @@ spring:
 scrapper:
   bot-base-url: http://localhost:8080
   interval-ms: 10000
+  concurrent-threads: 4
+  storage:
+    page-size: 100
 
 app:
   stackoverflow:

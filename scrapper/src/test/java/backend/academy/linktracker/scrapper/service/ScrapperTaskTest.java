@@ -1,138 +1,123 @@
 package backend.academy.linktracker.scrapper.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.ScrapperLink;
 import backend.academy.linktracker.scrapper.properties.StorageProperties;
-import backend.academy.linktracker.scrapper.repository.InMemoryScrapperLinkRepository;
 import backend.academy.linktracker.scrapper.repository.ScrapperLinkRepository;
+import backend.academy.linktracker.scrapper.service.update.TrackedLinkProcessor;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class ScrapperTaskTest {
 
-    @Test
-    void scheduler_sendsUpdatesOnlyToSubscribedChats_andUpdatesLastUpdatedAfterSuccess() {
-        ScrapperLinkRepository repository = new InMemoryScrapperLinkRepository();
+    private final ExecutorService executorService = Executors.newFixedThreadPool(2);
 
-        String url1 = "https://github.com/user/repo";
-        String url2 = "https://stackoverflow.com/questions/1";
-
-        Instant baseline = Instant.parse("2020-01-01T00:00:00Z");
-
-        addSubscription(repository, 1, url1, baseline);
-        addSubscription(repository, 2, url1, baseline);
-        addSubscription(repository, 2, url2, baseline);
-
-        Map<String, Instant> remote = Map.of(
-                url1, Instant.parse("2020-01-02T00:00:00Z"),
-                url2, Instant.parse("2020-01-03T00:00:00Z"));
-
-        LinkUpdateChecker checker = new LinkUpdateChecker(null, null, null) {
-            @Override
-            public Optional<Instant> fetchLastUpdated(String url) {
-                return Optional.ofNullable(remote.get(url));
-            }
-        };
-
-        FakeBotClient botClient = new FakeBotClient(true);
-
-        ScrapperTask task = new ScrapperTask(repository, checker, botClient, storageProperties());
-
-        task.checkLinks();
-
-        assertThat(botClient.sent).hasSize(2);
-
-        Map<String, LinkUpdateRequest> byUrl = new HashMap<>();
-        for (LinkUpdateRequest req : botClient.sent) {
-            byUrl.put(req.getUrl(), req);
-        }
-
-        assertThat(byUrl).containsKeys(url1, url2);
-
-        assertThat(byUrl.get(url1).getTgChatIds()).containsExactlyInAnyOrder(1L, 2L);
-
-        assertThat(byUrl.get(url2).getTgChatIds()).containsExactly(2L);
-
-        Map<String, Instant> after = lastUpdatedByUrl(repository);
-        assertThat(after.get(url1)).isEqualTo(remote.get(url1));
-        assertThat(after.get(url2)).isEqualTo(remote.get(url2));
+    @AfterEach
+    void tearDown() {
+        executorService.shutdownNow();
     }
 
     @Test
-    void scheduler_doesNotUpdateLastUpdated_whenBotNotificationFails() {
-        ScrapperLinkRepository repository = new InMemoryScrapperLinkRepository();
+    void scheduler_processesAllPagesUsingConfiguredBatchSize() {
+        TrackedLinkProcessor processor = Mockito.mock(TrackedLinkProcessor.class);
+        PagingRepository repository = new PagingRepository(List.of(
+                link(1, "https://github.com/test/repo1"),
+                link(2, "https://github.com/test/repo2"),
+                link(3, "https://github.com/test/repo3"),
+                link(4, "https://github.com/test/repo4"),
+                link(5, "https://github.com/test/repo5")));
 
-        String url = "https://github.com/user/repo";
-        Instant baseline = Instant.parse("2020-01-01T00:00:00Z");
+        StorageProperties properties = new StorageProperties();
+        properties.setPageSize(2);
 
-        addSubscription(repository, 1, url, baseline);
-        Instant remoteUpdated = Instant.parse("2020-01-02T00:00:00Z");
-
-        LinkUpdateChecker checker = new LinkUpdateChecker(null, null, null) {
-            @Override
-            public Optional<Instant> fetchLastUpdated(String u) {
-                return Optional.of(remoteUpdated);
-            }
-        };
-
-        FakeBotClient botClient = new FakeBotClient(false);
-
-        ScrapperTask task = new ScrapperTask(repository, checker, botClient, storageProperties());
-
+        ScrapperTask task = new ScrapperTask(repository, processor, properties, executorService);
         task.checkLinks();
 
-        assertThat(botClient.sent).hasSize(1);
-
-        Map<String, Instant> after = lastUpdatedByUrl(repository);
-        assertThat(after.get(url)).isEqualTo(baseline);
+        Mockito.verify(processor, Mockito.times(5)).process(Mockito.any(ScrapperLink.class));
     }
 
-    private StorageProperties storageProperties() {
-        StorageProperties storageProperties = new StorageProperties();
-        storageProperties.setPageSize(100);
-        return storageProperties;
+    @Test
+    void scheduler_continuesProcessingOtherLinksWhenSingleLinkFails() {
+        TrackedLinkProcessor processor = Mockito.mock(TrackedLinkProcessor.class);
+        ScrapperLink broken = link(1, "https://github.com/test/broken");
+        ScrapperLink healthy = link(2, "https://github.com/test/healthy");
+
+        Mockito.doThrow(new IllegalStateException("boom")).when(processor).process(Mockito.eq(broken));
+
+        PagingRepository repository = new PagingRepository(List.of(broken, healthy));
+
+        StorageProperties properties = new StorageProperties();
+        properties.setPageSize(2);
+
+        ScrapperTask task = new ScrapperTask(repository, processor, properties, executorService);
+        Assertions.assertDoesNotThrow(task::checkLinks);
+
+        Mockito.verify(processor).process(Mockito.eq(broken));
+        Mockito.verify(processor).process(Mockito.eq(healthy));
     }
 
-    private void addSubscription(ScrapperLinkRepository repository, long chatId, String url, Instant lastUpdated) {
+    private static ScrapperLink link(long id, String url) {
         ScrapperLink link = new ScrapperLink();
+        link.setId(id);
         link.setUrl(url);
-        link.setTags(List.of());
-        link.setFilters(List.of());
-        link.setLastUpdated(lastUpdated);
-        link.setChatIds(List.of(chatId));
-
-        repository.add(chatId, link);
+        link.setLastUpdated(Instant.parse("2025-01-01T00:00:00Z"));
+        link.setChatIds(List.of(1L));
+        return link;
     }
 
-    private Map<String, Instant> lastUpdatedByUrl(ScrapperLinkRepository repository) {
-        Map<String, Instant> result = new HashMap<>();
-        for (ScrapperLink link : repository.findAllGlobal()) {
-            result.put(link.getUrl(), link.getLastUpdated());
-        }
-        return result;
-    }
+    private record PagingRepository(List<ScrapperLink> links) implements ScrapperLinkRepository {
 
-    private static class FakeBotClient implements BotClient {
-
-        private final boolean succeed;
-        private final List<LinkUpdateRequest> sent = new ArrayList<>();
-
-        private FakeBotClient(boolean succeed) {
-            this.succeed = succeed;
+        private PagingRepository(List<ScrapperLink> links) {
+            this.links = new ArrayList<>(links);
         }
 
         @Override
-        public boolean sendUpdate(LinkUpdateRequest request) {
-            sent.add(request);
-            return succeed;
+        public void add(long chatId, ScrapperLink link) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean remove(long chatId, String url) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean exists(long chatId, String url) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<ScrapperLink> findAll(long chatId, int limit, int offset) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<ScrapperLink> findAllGlobal(int limit, int offset) {
+            int from = Math.min(offset, links.size());
+            int to = Math.min(offset + limit, links.size());
+            return new ArrayList<>(links.subList(from, to));
+        }
+
+        @Override
+        public Optional<ScrapperLink> findByUrl(long chatId, String url) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void deleteAllForChat(long chatId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean updateLastUpdated(long linkId, Instant lastUpdated) {
+            throw new UnsupportedOperationException();
         }
     }
 }

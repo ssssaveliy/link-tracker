@@ -1,8 +1,9 @@
 package backend.academy.linktracker.scrapper.properties;
 
 import backend.academy.linktracker.scrapper.configuration.StorageAccessType;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -17,7 +18,8 @@ public class StorageProperties {
     @NotNull
     private StorageAccessType accessType = StorageAccessType.SQL;
 
-    @Positive
+    @Min(50)
+    @Max(500)
     private int pageSize = 100;
 
     public StorageProperties() {}

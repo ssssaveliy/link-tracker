@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.validator.constraints.URL;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -15,11 +14,13 @@ import org.springframework.validation.annotation.Validated;
 public class ScrapperProperties {
 
     @NotBlank
-    @URL
-    private String botBaseUrl;
+    private String botBaseUrl = "http://localhost:8080";
 
     @Positive
-    private long intervalMs;
+    private long intervalMs = 10_000L;
+
+    @Positive
+    private int concurrentThreads = 1;
 
     public ScrapperProperties() {}
 }
