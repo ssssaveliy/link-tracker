@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import backend.academy.linktracker.bot.properties.TelegramProperties;
+import com.github.tomakehurst.wiremock.client.WireMock;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Message;
@@ -54,6 +55,9 @@ class TelegramBotIntegrationTest implements WithAssertions {
 
     @Test
     void nonExistingTokenRequest() {
+        telegramBot.removeGetUpdatesListener();
+        WireMock.resetAllRequests();
+
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
                 .willReturn(aResponse()
                         .withStatus(404)
