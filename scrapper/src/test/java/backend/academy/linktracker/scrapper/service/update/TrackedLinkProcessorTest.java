@@ -1,17 +1,22 @@
 package backend.academy.linktracker.scrapper.service.update;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
+import backend.academy.linktracker.scrapper.model.OutboxEvent;
 import backend.academy.linktracker.scrapper.model.ScrapperLink;
 import backend.academy.linktracker.scrapper.model.TrackedResourceUpdate;
 import backend.academy.linktracker.scrapper.model.TrackedResourceUpdateType;
+import backend.academy.linktracker.scrapper.properties.NotificationProperties;
 import backend.academy.linktracker.scrapper.repository.InMemoryScrapperLinkRepository;
+import backend.academy.linktracker.scrapper.repository.OutboxRepository;
 import backend.academy.linktracker.scrapper.repository.ScrapperLinkRepository;
 import backend.academy.linktracker.scrapper.service.LinkParser;
 import backend.academy.linktracker.scrapper.service.LinkType;
 import backend.academy.linktracker.scrapper.service.LinkUpdateChecker;
 import backend.academy.linktracker.scrapper.service.ParsedLink;
 import backend.academy.linktracker.scrapper.service.notification.LinkNotificationFormatter;
+import backend.academy.linktracker.scrapper.service.notification.NotificationDispatchService;
+import backend.academy.linktracker.scrapper.service.notification.NotificationSender;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,9 +48,10 @@ class TrackedLinkProcessorTest {
                                 "body2")),
                 Optional.of(Instant.parse("2024-12-31T00:00:00Z")));
         LinkUpdateChecker checker = new LinkUpdateChecker(linkParser, List.of(provider));
-        RecordingBotClient botClient = new RecordingBotClient(true);
+        RecordingNotificationSender sender = new RecordingNotificationSender(true);
+        NotificationDispatchService dispatchService = dispatchService(sender, repository);
         TrackedLinkProcessor processor =
-                new TrackedLinkProcessor(linkParser, checker, formatter, botClient, repository);
+                new TrackedLinkProcessor(linkParser, checker, formatter, dispatchService, repository);
 
         ScrapperLink link = new ScrapperLink();
         link.setUrl("https://github.com/test-owner/test-repo");
@@ -58,8 +64,8 @@ class TrackedLinkProcessorTest {
 
         ScrapperLink after = repository.findByUrl(1L, link.getUrl()).orElseThrow();
 
-        Assertions.assertEquals(1, botClient.requests.size());
-        Assertions.assertTrue(botClient.requests.getFirst().getDescription().contains("Найдено обновлений: 2"));
+        Assertions.assertEquals(1, sender.requests.size());
+        Assertions.assertTrue(sender.requests.getFirst().getDescription().contains("Найдено обновлений: 2"));
         Assertions.assertEquals(Instant.parse("2025-01-01T11:00:00Z"), after.getLastUpdated());
     }
 
@@ -75,9 +81,10 @@ class TrackedLinkProcessorTest {
                         "body1")),
                 Optional.of(Instant.parse("2024-12-31T00:00:00Z")));
         LinkUpdateChecker checker = new LinkUpdateChecker(linkParser, List.of(provider));
-        RecordingBotClient botClient = new RecordingBotClient(false);
+        RecordingNotificationSender sender = new RecordingNotificationSender(false);
+        NotificationDispatchService dispatchService = dispatchService(sender, repository);
         TrackedLinkProcessor processor =
-                new TrackedLinkProcessor(linkParser, checker, formatter, botClient, repository);
+                new TrackedLinkProcessor(linkParser, checker, formatter, dispatchService, repository);
 
         ScrapperLink link = new ScrapperLink();
         link.setUrl("https://github.com/test-owner/test-repo");
@@ -90,24 +97,47 @@ class TrackedLinkProcessorTest {
 
         ScrapperLink after = repository.findByUrl(1L, link.getUrl()).orElseThrow();
 
-        Assertions.assertEquals(1, botClient.requests.size());
+        Assertions.assertEquals(1, sender.requests.size());
         Assertions.assertEquals(Instant.parse("2025-01-01T09:00:00Z"), after.getLastUpdated());
     }
 
-    private static final class RecordingBotClient implements BotClient {
+    private static NotificationDispatchService dispatchService(
+            RecordingNotificationSender sender, ScrapperLinkRepository repository) {
+        NotificationProperties properties = new NotificationProperties();
+        return new NotificationDispatchService(
+                sender, repository, new NoopOutboxRepository(), properties, new ObjectMapper());
+    }
+
+    private static final class RecordingNotificationSender implements NotificationSender {
 
         private final boolean result;
         private final List<LinkUpdateRequest> requests = new ArrayList<>();
 
-        private RecordingBotClient(boolean result) {
+        private RecordingNotificationSender(boolean result) {
             this.result = result;
         }
 
         @Override
-        public boolean sendUpdate(LinkUpdateRequest request) {
+        public boolean send(LinkUpdateRequest request, String eventId) {
             requests.add(request);
             return result;
         }
+    }
+
+    private static final class NoopOutboxRepository implements OutboxRepository {
+        @Override
+        public void save(OutboxEvent event) {}
+
+        @Override
+        public List<OutboxEvent> findReady(Instant now, int limit) {
+            return List.of();
+        }
+
+        @Override
+        public void markSent(long id, Instant sentAt) {}
+
+        @Override
+        public void markFailed(long id, int attemptCount, Instant nextAttemptAt, String lastError) {}
     }
 
     private record FixedProvider(List<TrackedResourceUpdate> updates, Optional<Instant> baseline)

@@ -8,6 +8,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import backend.academy.linktracker.bot.dto.ApiErrorResponse;
+import backend.academy.linktracker.bot.service.InMemoryProcessedNotificationStore;
+import backend.academy.linktracker.bot.service.NotificationHandlerService;
+import backend.academy.linktracker.bot.service.TelegramDeliveryService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
@@ -27,7 +30,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 @WebMvcTest(controllers = UpdateController.class)
-@Import({RestExceptionHandler.class, UpdateControllerWebMvcTest.TestConfig.class})
+@Import({
+    RestExceptionHandler.class,
+    NotificationHandlerService.class,
+    TelegramDeliveryService.class,
+    InMemoryProcessedNotificationStore.class,
+    UpdateControllerWebMvcTest.TestConfig.class
+})
 class UpdateControllerWebMvcTest {
 
     private static final String TELEGRAM_TOKEN = "test-token";

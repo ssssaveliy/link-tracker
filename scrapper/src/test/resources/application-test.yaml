@@ -11,6 +11,9 @@ spring:
   task:
     scheduling:
       enabled: false
+  kafka:
+    admin:
+      auto-create: false
 
 scrapper:
   bot-base-url: http://localhost:8080
@@ -26,3 +29,13 @@ app:
     access-token: ""
   github:
     token: ""
+  notification:
+    transport: http
+    serializer: json
+    kafka:
+      partitions: 1
+      replication-factor: 1
+      notifications-topic: linktracker.link-updates.v1.test
+      dlq-topic: linktracker.link-updates.v1.test.dlq
+    outbox:
+      enabled: false

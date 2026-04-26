@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.service.update;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.dto.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.ScrapperLink;
 import backend.academy.linktracker.scrapper.model.TrackedResourceUpdate;
@@ -9,6 +8,8 @@ import backend.academy.linktracker.scrapper.service.LinkParser;
 import backend.academy.linktracker.scrapper.service.LinkUpdateChecker;
 import backend.academy.linktracker.scrapper.service.ParsedLink;
 import backend.academy.linktracker.scrapper.service.notification.LinkNotificationFormatter;
+import backend.academy.linktracker.scrapper.service.notification.NotificationDispatchService;
+import backend.academy.linktracker.scrapper.service.notification.NotificationEventIds;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -24,19 +25,19 @@ public class TrackedLinkProcessor {
     private final LinkParser linkParser;
     private final LinkUpdateChecker linkUpdateChecker;
     private final LinkNotificationFormatter linkNotificationFormatter;
-    private final BotClient botClient;
+    private final NotificationDispatchService notificationDispatchService;
     private final ScrapperLinkRepository scrapperLinkRepository;
 
     public TrackedLinkProcessor(
             LinkParser linkParser,
             LinkUpdateChecker linkUpdateChecker,
             LinkNotificationFormatter linkNotificationFormatter,
-            BotClient botClient,
+            NotificationDispatchService notificationDispatchService,
             ScrapperLinkRepository scrapperLinkRepository) {
         this.linkParser = linkParser;
         this.linkUpdateChecker = linkUpdateChecker;
         this.linkNotificationFormatter = linkNotificationFormatter;
-        this.botClient = botClient;
+        this.notificationDispatchService = notificationDispatchService;
         this.scrapperLinkRepository = scrapperLinkRepository;
     }
 
@@ -56,24 +57,19 @@ public class TrackedLinkProcessor {
         String description = linkNotificationFormatter.format(updates);
         LinkUpdateRequest request = new LinkUpdateRequest(link.getId(), link.getUrl(), description, link.getChatIds());
 
-        boolean sent = botClient.sendUpdate(request);
-        if (!sent) {
-            log.warn("event=link_update_send_failed linkId={} url={}", link.getId(), link.getUrl());
-            return;
-        }
-
         Instant newLastUpdated = updates.stream()
                 .map(TrackedResourceUpdate::createdAt)
                 .max(Comparator.naturalOrder())
                 .orElse(boundary);
+        String eventId = NotificationEventIds.forUpdate(request, newLastUpdated);
 
-        boolean updated = scrapperLinkRepository.updateLastUpdated(link.getId(), newLastUpdated);
-        if (!updated) {
+        boolean dispatched = notificationDispatchService.dispatchAndStoreWatermark(request, eventId, newLastUpdated);
+        if (!dispatched) {
             log.warn(
-                    "event=link_last_updated_not_saved linkId={} url={} lastUpdated={}",
+                    "event=link_update_dispatch_failed linkId={} url={} eventId={}",
                     link.getId(),
                     link.getUrl(),
-                    newLastUpdated);
+                    eventId);
             return;
         }
 

@@ -18,6 +18,17 @@ spring:
     open-in-view: false
   application:
     name: scrapper
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        linger.ms: ${KAFKA_PRODUCER_LINGER_MS:5}
+    admin:
+      auto-create: true
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
 
 scrapper:
   bot-base-url: http://localhost:8080
@@ -32,3 +43,19 @@ app:
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+  notification:
+    transport: ${NOTIFICATION_TRANSPORT:kafka}
+    serializer: ${NOTIFICATION_SERIALIZER:json}
+    kafka:
+      notifications-topic: ${NOTIFICATION_TOPIC:linktracker.link-updates.v1}
+      dlq-topic: ${NOTIFICATION_DLQ_TOPIC:linktracker.link-updates.v1.dlq}
+      partitions: ${NOTIFICATION_TOPIC_PARTITIONS:3}
+      replication-factor: ${NOTIFICATION_TOPIC_REPLICATION_FACTOR:3}
+      schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+    outbox:
+      enabled: ${NOTIFICATION_OUTBOX_ENABLED:false}
+      batch-size: ${NOTIFICATION_OUTBOX_BATCH_SIZE:50}
+      polling-interval: ${NOTIFICATION_OUTBOX_POLLING_INTERVAL:5s}
+      polling-interval-ms: ${NOTIFICATION_OUTBOX_POLLING_INTERVAL_MS:5000}
+      max-attempts: ${NOTIFICATION_OUTBOX_MAX_ATTEMPTS:10}
+      retry-delay: ${NOTIFICATION_OUTBOX_RETRY_DELAY:30s}

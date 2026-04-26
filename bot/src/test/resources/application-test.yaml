@@ -1,6 +1,20 @@
+spring:
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false
+
 app:
   telegram:
     url: ${wiremock.server.baseUrl}/bot
     token: test-token
     update-listener-sleep: 1s
     debug: true
+  notification:
+    serializer: json
+    kafka:
+      partitions: 1
+      replication-factor: 1
+      notifications-topic: linktracker.link-updates.v1.test
+      dlq-topic: linktracker.link-updates.v1.test.dlq

@@ -4,6 +4,18 @@ server:
 spring:
   application:
     name: bot
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
 
 app:
   telegram:
@@ -14,3 +26,16 @@ app:
 
   scrapper:
     base-url: http://localhost:8081
+
+  notification:
+    serializer: ${NOTIFICATION_SERIALIZER:json}
+    kafka:
+      notifications-topic: ${NOTIFICATION_TOPIC:linktracker.link-updates.v1}
+      dlq-topic: ${NOTIFICATION_DLQ_TOPIC:linktracker.link-updates.v1.dlq}
+      consumer-group-id: ${NOTIFICATION_CONSUMER_GROUP_ID:linktracker-bot}
+      partitions: ${NOTIFICATION_TOPIC_PARTITIONS:3}
+      replication-factor: ${NOTIFICATION_TOPIC_REPLICATION_FACTOR:3}
+      schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+    retry:
+      attempts: ${NOTIFICATION_RETRY_ATTEMPTS:3}
+      backoff: ${NOTIFICATION_RETRY_BACKOFF:1s}
